@@ -12,7 +12,7 @@ npm run test:parse # zip reader tests against fixtures/
 npm run fixtures   # regenerate the test zips
 ```
 
-Dev extras: `/kitchen` shows every component in every state; `/upload?sample=1` adds a "Use sample data" button.
+Dev extras: `/upload?sample=1` adds a "Use sample data" button.
 
 ## Layout
 

@@ -10,7 +10,6 @@ const Docs = lazy(() => import('@/pages/Docs'))
 const Upload = lazy(() => import('@/pages/Upload'))
 const Results = lazy(() => import('@/pages/Results'))
 const NotFound = lazy(() => import('@/pages/NotFound'))
-const Kitchen = lazy(() => import('@/pages/Kitchen'))
 
 export default function App() {
   return (
@@ -23,7 +22,6 @@ export default function App() {
               <Route path="docs" element={<Docs />} />
               <Route path="upload" element={<Upload />} />
               <Route path="results" element={<Results />} />
-              {import.meta.env.DEV && <Route path="kitchen" element={<Kitchen />} />}
               <Route path="*" element={<NotFound />} />
             </Route>
           </Routes>
