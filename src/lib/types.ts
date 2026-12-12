@@ -19,10 +19,18 @@ export type SortKey = 'oldest' | 'newest' | 'az' | 'za'
 /** Tab-specific quick filters (FilterChip). 'all' exists on every tab. */
 export type FilterKey =
   | 'all'
-  | 'overAYear' // notBack: you followed them more than 365 days ago
-  | 'thisYear' // fans: they followed you in the current calendar year
-  | 'youFirst' // mutuals: you followed before they did
-  | 'theyFirst' // mutuals: they followed before you did
+  // notBack (by when you followed them)
+  | 'last30' // within the last 30 days
+  | 'y1to3' // 1 to 3 years ago
+  | 'over3y' // more than 3 years ago
+  // fans (by when they followed you)
+  | 'thisMonth' // within the last 30 days
+  | 'thisYear' // in the current calendar year
+  | 'overAYear' // more than a year ago
+  // mutuals
+  | 'youFirst' // you followed before they did
+  | 'theyFirst' // they followed before you did
+  | 'newThisYear' // became mutual (the later follow) in the current calendar year
 
 export interface Analysis {
   fileName: string

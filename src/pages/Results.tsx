@@ -71,9 +71,13 @@ function ResultsView({ analysis }: { analysis: Analysis }) {
   const filtered = useMemo(() => applyFilter(tabList, tab, filter), [tabList, tab, filter])
   const searched = useMemo(() => applySearch(filtered, dq), [filtered, dq])
   const list = useMemo(() => applySort(searched, tab, sort), [searched, tab, sort])
+  // Only offer chips that would change the list: hide 0-count chips and ones matching everyone (the active chip always stays).
   const filterCounts = useMemo(
-    () => filtersFor(tab).map((f) => ({ ...f, count: applyFilter(tabList, tab, f.key).length })),
-    [tabList, tab],
+    () =>
+      filtersFor(tab)
+        .map((f) => ({ ...f, count: applyFilter(tabList, tab, f.key).length }))
+        .filter((f) => f.key === 'all' || f.key === filter || (f.count > 0 && f.count < tabList.length)),
+    [tabList, tab, filter],
   )
   const counts: Record<TabKey, number> = {
     notBack: analysis.notBack.length,
@@ -161,17 +165,19 @@ function ResultsView({ analysis }: { analysis: Analysis }) {
             onExport={onExport}
             exportDisabled={list.length === 0}
           />
-          <div role="group" aria-label="Filter" className="flex flex-wrap gap-2 pb-4 pt-5">
-            {filterCounts.map((f) => (
-              <FilterChip
-                key={f.key}
-                label={f.label}
-                count={f.count}
-                selected={f.key === filter}
-                onClick={() => setFilter(f.key)}
-              />
-            ))}
-          </div>
+          {filterCounts.length > 1 && (
+            <div role="group" aria-label="Filter" className="flex flex-wrap gap-2 pb-4 pt-5">
+              {filterCounts.map((f) => (
+                <FilterChip
+                  key={f.key}
+                  label={f.label}
+                  count={f.count}
+                  selected={f.key === filter}
+                  onClick={() => setFilter(f.key)}
+                />
+              ))}
+            </div>
+          )}
         </div>
         <TabPanel value={tab}>
           {body}

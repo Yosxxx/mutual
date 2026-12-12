@@ -102,7 +102,10 @@ await check('query helpers', () => {
   assert.deepEqual(applySort(accs, 'notBack', 'oldest').map((a) => a.username), ['b', 'c', 'a'])
   assert.deepEqual(applySort(accs, 'notBack', 'newest').map((a) => a.username), ['c', 'b', 'a'])
   assert.deepEqual(applySort(accs, 'notBack', 'za').map((a) => a.username), ['c', 'b', 'a'])
-  assert.deepEqual(applyFilter(accs, 'notBack', 'overAYear', now).map((a) => a.username), ['b'])
+  assert.deepEqual(applyFilter(accs, 'notBack', 'y1to3', now).map((a) => a.username), ['b'])
+  assert.deepEqual(applyFilter(accs, 'notBack', 'last30', now).map((a) => a.username), ['c'])
+  assert.deepEqual(applyFilter(accs, 'notBack', 'over3y', now).map((a) => a.username), [])
+  assert.deepEqual(applyFilter(accs, 'notBack', 'thisYear', now).length, 3) // not a notBack filter: ignored
   assert.deepEqual(applySearch(accs, ' @B ').map((a) => a.username), ['b'])
   assert.equal(rowMeta(accs[1], 'notBack', now), 'You followed')
   assert.equal(rowMeta({ username: 'm', href: 'x', followedYouAt: Date.UTC(2019, 5, 1), youFollowedAt: Date.UTC(2018, 5, 1) }, 'mutuals', now), 'Mutual · since 2019')

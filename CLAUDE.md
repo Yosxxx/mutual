@@ -29,7 +29,7 @@ npm run sample       # regenerate sample/mutual-sample-export.zip
 - Colours, radii and fonts come only from the tokens in `src/index.css` (shadcn names: `bg-background`, `text-muted-foreground`, `text-brand`, `border-border`…). No hex in components. Light and dark mode both have to work.
 - Fonts: Geist (UI), Instrument Serif italic (only the big headline lines), Geist Mono (counts, row numbers, file tree).
 - Hairline borders, pill buttons, shadows only on menus and toasts. No `transition-all`; animate transform/opacity/colors. Every control keeps a visible `:focus-visible` ring. Respect `prefers-reduced-motion`.
-- Things the user has asked for and settled: no animation when switching Results tabs; tab widths don't change when active; row dividers are straight; sort/search are borderless pills; 10 rows per page with Show all; the Home quote and its flipping words live in the `QUOTE` constant in `src/pages/Home.tsx`; no background image on Home.
+- Things the user has asked for and settled: no animation when switching Results tabs; tab widths don't change when active; row dividers are straight; sort/search are borderless pills; 10 rows per page with Show all; filters are time ranges per tab (defined with their test in `FILTERS` in query.ts), and chips with 0 matches or matching everyone are hidden; the Home quote and its flipping words live in the `QUOTE` constant in `src/pages/Home.tsx`; no background image on Home.
 - Global CSS that should be overridable goes in `@layer base` (unlayered rules beat Tailwind utilities).
 
 ## Checking changes

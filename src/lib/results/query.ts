@@ -17,19 +17,47 @@ export const SORT_LABELS: Record<SortKey, string> = {
 }
 
 const DAY = 86_400_000
-const FILTERS: Record<TabKey, { key: FilterKey; label: string }[]> = {
+const YEAR = 365 * DAY
+
+type FilterTest = (acc: Account, now: number) => boolean
+interface FilterDef {
+  key: FilterKey
+  label: string
+  test: FilterTest
+}
+
+const ago = (ms: number | undefined, now: number) => (ms === undefined ? undefined : now - ms)
+const sameYear = (ms: number | undefined, now: number) =>
+  ms !== undefined && new Date(ms).getFullYear() === new Date(now).getFullYear()
+const both = (acc: Account) => acc.youFollowedAt !== undefined && acc.followedYouAt !== undefined
+const all: FilterDef = { key: 'all', label: 'All', test: () => true }
+
+// Filters only use what the export has: usernames and the two follow dates.
+const FILTERS: Record<TabKey, FilterDef[]> = {
   notBack: [
-    { key: 'all', label: 'All' },
-    { key: 'overAYear', label: 'Followed over a year ago' },
+    all,
+    { key: 'last30', label: 'Last 30 days', test: (a, now) => (ago(a.youFollowedAt, now) ?? Infinity) <= 30 * DAY },
+    {
+      key: 'y1to3',
+      label: '1–3 years ago',
+      test: (a, now) => {
+        const d = ago(a.youFollowedAt, now)
+        return d !== undefined && d > YEAR && d <= 3 * YEAR
+      },
+    },
+    { key: 'over3y', label: 'Over 3 years ago', test: (a, now) => (ago(a.youFollowedAt, now) ?? -1) > 3 * YEAR },
   ],
   fans: [
-    { key: 'all', label: 'All' },
-    { key: 'thisYear', label: 'Followed you this year' },
+    all,
+    { key: 'thisMonth', label: 'New this month', test: (a, now) => (ago(a.followedYouAt, now) ?? Infinity) <= 30 * DAY },
+    { key: 'thisYear', label: 'This year', test: (a, now) => sameYear(a.followedYouAt, now) },
+    { key: 'overAYear', label: 'Over a year ago', test: (a, now) => (ago(a.followedYouAt, now) ?? -1) > YEAR },
   ],
   mutuals: [
-    { key: 'all', label: 'All' },
-    { key: 'youFirst', label: 'You followed first' },
-    { key: 'theyFirst', label: 'They followed first' },
+    all,
+    { key: 'youFirst', label: 'You followed first', test: (a) => both(a) && a.youFollowedAt! < a.followedYouAt! },
+    { key: 'theyFirst', label: 'They followed first', test: (a) => both(a) && a.followedYouAt! < a.youFollowedAt! },
+    { key: 'newThisYear', label: 'New this year', test: (a, now) => sameYear(tabDate(a, 'mutuals'), now) },
   ],
 }
 
@@ -48,7 +76,7 @@ export function tabDate(acc: Account, tab: TabKey): number | undefined {
 }
 
 export function filtersFor(tab: TabKey): { key: FilterKey; label: string }[] {
-  return FILTERS[tab]
+  return FILTERS[tab].map(({ key, label }) => ({ key, label }))
 }
 
 export function applyFilter(
@@ -57,30 +85,9 @@ export function applyFilter(
   filter: FilterKey,
   now: number = Date.now(),
 ): Account[] {
-  if (filter === 'all' || !FILTERS[tab].some((f) => f.key === filter)) return list
-  const year = new Date(now).getFullYear()
-  return list.filter((acc) => {
-    switch (filter) {
-      case 'overAYear':
-        return acc.youFollowedAt !== undefined && now - acc.youFollowedAt > 365 * DAY
-      case 'thisYear':
-        return acc.followedYouAt !== undefined && new Date(acc.followedYouAt).getFullYear() === year
-      case 'youFirst':
-        return (
-          acc.youFollowedAt !== undefined &&
-          acc.followedYouAt !== undefined &&
-          acc.youFollowedAt < acc.followedYouAt
-        )
-      case 'theyFirst':
-        return (
-          acc.youFollowedAt !== undefined &&
-          acc.followedYouAt !== undefined &&
-          acc.followedYouAt < acc.youFollowedAt
-        )
-      default:
-        return true
-    }
-  })
+  const def = FILTERS[tab].find((f) => f.key === filter)
+  if (!def || def.key === 'all') return list
+  return list.filter((acc) => def.test(acc, now))
 }
 
 export function applySort(list: Account[], tab: TabKey, sort: SortKey): Account[] {
