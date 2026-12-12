@@ -17,7 +17,7 @@ const QUOTE = {
     "Behind every follow, someone's watching. Some are real. Most are not. Every profile is loyal, fake, a ghost, or a watcher.",
 }
 
-const LINE = 'block text-[clamp(2rem,4.4vw,4rem)] leading-[1.06] tracking-[-0.045em] max-md:text-balance'
+const LINE = 'block text-[clamp(1.875rem,3.4vw,3.25rem)] leading-[1.06] tracking-[-0.045em] max-md:text-balance'
 
 export default function Home() {
   const reduce = useReducedMotion()
@@ -50,7 +50,7 @@ export default function Home() {
           {QUOTE.lines[1]}
         </motion.span>
         <motion.span
-          className="mt-3 block font-serif text-[clamp(2.75rem,7.6vw,7rem)] font-normal italic leading-[1.15] tracking-[-0.02em]"
+          className="mt-3 block font-serif text-[clamp(2.5rem,5.6vw,5.25rem)] font-normal italic leading-[1.15] tracking-[-0.02em]"
           {...reveal(0.24)}
         >
           {QUOTE.lead}{' '}
