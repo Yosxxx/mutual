@@ -13,6 +13,7 @@ import {
   normaliseQuery,
   tabAccounts,
 } from '@/lib/results/query'
+import { ScrollJump } from '@/components/layout/ScrollJump'
 import { Button, ButtonLink } from '@/components/ui/Button'
 import { EmptyState } from '@/components/ui/EmptyState'
 import { FilterChip } from '@/components/ui/FilterChip'
@@ -149,17 +150,18 @@ function ResultsView({ analysis }: { analysis: Analysis }) {
       <Headline tab={tab} count={tabList.length} />
       <StatsRow analysis={analysis} />
       <Tabs value={tab} onValueChange={(v) => isTab(v) && setTab(v)}>
-        <Toolbar
-          counts={counts}
-          sort={sort}
-          onSort={setSort}
-          q={q}
-          onQ={setQ}
-          onExport={onExport}
-          exportDisabled={list.length === 0}
-        />
-        <TabPanel value={tab}>
-          <div role="group" aria-label="Filter" className="flex flex-wrap gap-2 pb-2 pt-5">
+        {/* Tabs, tools and filters stay pinned while the list scrolls (from 640px; on phones the block is too tall). */}
+        <div className="mt-12 bg-background sm:sticky sm:top-0 sm:z-30 sm:mt-16 sm:pt-3">
+          <Toolbar
+            counts={counts}
+            sort={sort}
+            onSort={setSort}
+            q={q}
+            onQ={setQ}
+            onExport={onExport}
+            exportDisabled={list.length === 0}
+          />
+          <div role="group" aria-label="Filter" className="flex flex-wrap gap-2 pb-4 pt-5">
             {filterCounts.map((f) => (
               <FilterChip
                 key={f.key}
@@ -170,9 +172,12 @@ function ResultsView({ analysis }: { analysis: Analysis }) {
               />
             ))}
           </div>
+        </div>
+        <TabPanel value={tab}>
           {body}
         </TabPanel>
       </Tabs>
+      <ScrollJump />
     </main>
   )
 }
