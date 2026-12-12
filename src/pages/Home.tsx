@@ -17,7 +17,8 @@ const QUOTE = {
     "Behind every follow, someone's watching. Some are real. Most are not. Every profile is loyal, fake, a ghost, or a watcher.",
 }
 
-const LINE = 'block text-[clamp(1.875rem,3.4vw,3.25rem)] leading-[1.06] tracking-[-0.045em] max-md:text-balance'
+// Lead-in lines stay small so 'Every profile is a' carries the emphasis; on phones each fits on one or two short lines.
+const LINE = 'block text-[clamp(1rem,0.55rem+1.7vw,1.75rem)] leading-[1.3] tracking-[-0.025em] text-balance'
 
 export default function Home() {
   const reduce = useReducedMotion()
@@ -50,7 +51,7 @@ export default function Home() {
           {QUOTE.lines[1]}
         </motion.span>
         <motion.span
-          className="mt-3 block font-serif text-[clamp(2.5rem,5.6vw,5.25rem)] font-normal italic leading-[1.15] tracking-[-0.02em]"
+          className="mt-3 block font-serif text-[clamp(2.25rem,1rem+4.4vw,4.5rem)] font-normal italic leading-[1.15] tracking-[-0.02em] sm:mt-4"
           {...reveal(0.24)}
         >
           {QUOTE.lead}{' '}
@@ -61,7 +62,7 @@ export default function Home() {
         </motion.span>
       </h1>
       <motion.p
-        className="mt-10 max-w-[600px] text-balance text-base leading-7 text-muted-foreground sm:text-lg"
+        className="mt-8 max-w-[600px] text-balance sm:mt-10 text-base leading-7 text-muted-foreground sm:text-lg"
         {...reveal(tail)}
       >
         Find out who follows back. Your export never leaves your device.
