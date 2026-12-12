@@ -151,9 +151,10 @@ function AnimatedFlip({
       busy = true
       onChangeRef.current?.(to)
 
-      // Width spring starts in the same call as the character timeline, targeting the next word's width.
+      // Width starts in the same call as the character timeline and finishes (0.3s) before the
+      // incoming letters settle, so the pill never clips a word that is wider than the last one.
       spring?.stop()
-      spring = animate(width, widths[to] ?? width.get(), { type: 'spring', stiffness: 260, damping: 30 })
+      spring = animate(width, widths[to] ?? width.get(), { duration: 0.3, ease: [0.22, 1, 0.36, 1] })
 
       ctx.add(() => {
         gsap.set(inEl, { visibility: 'visible' })
@@ -163,6 +164,8 @@ function AnimatedFlip({
               gsap.set(outEl, { visibility: 'hidden' })
               busy = false
               tl = null
+              // Re-measure: a resize or late font load during the flip was skipped while busy.
+              measure()
               schedule()
             },
           })
