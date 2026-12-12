@@ -1,12 +1,13 @@
 import { useEffect } from 'react'
 import { ArrowRight, FolderTree, ShieldCheck } from 'lucide-react'
 import { Link } from 'react-router'
+import { ScrollJump } from '@/components/layout/ScrollJump'
 import { ButtonAnchor, ButtonLink } from '@/components/ui/Button'
 
 const EXPORT_URL = 'https://accountscenter.instagram.com/info_and_permissions/'
 
 const STEPS = [
-  { title: 'Open Instagram’s export page', body: 'Use the button above and log in with the account you want to check.' },
+  { title: 'Open Instagram’s export page', body: 'Use the button below and log in with the account you want to check.' },
   { title: 'Export your information', body: 'Choose Export your information, then Create export.' },
   { title: 'Choose the options', body: 'Export to device. Followers and following, All time, JSON.' },
   { title: 'Wait for the email', body: 'Usually a few hours, up to 48.' },
@@ -81,13 +82,7 @@ export default function Docs() {
           <h2 id="steps-title" className="text-[28px] font-medium leading-tight tracking-tight">
             Step by step
           </h2>
-          <ButtonAnchor href={EXPORT_URL} variant="outline" size="lg" className="mt-10">
-            Open Instagram’s export page
-          </ButtonAnchor>
-          <p className="mt-4 break-all font-mono text-[13px] text-muted-foreground">
-            accountscenter.instagram.com/info_and_permissions
-          </p>
-          <ol className="mt-10 space-y-8">
+          <ol className="mt-8 space-y-8">
             {STEPS.map((s, i) => (
               <li key={s.title} className="flex gap-4">
                 <span
@@ -103,6 +98,12 @@ export default function Docs() {
               </li>
             ))}
           </ol>
+          <ButtonAnchor href={EXPORT_URL} variant="outline" size="lg" className="mt-10">
+            Open Instagram’s export page
+          </ButtonAnchor>
+          <p className="mt-4 break-all font-mono text-[13px] text-muted-foreground">
+            accountscenter.instagram.com/info_and_permissions
+          </p>
         </section>
 
         <div className="mt-16">
@@ -126,6 +127,7 @@ export default function Docs() {
           </ButtonLink>
         </section>
       </div>
+      <ScrollJump />
     </main>
   )
 }
