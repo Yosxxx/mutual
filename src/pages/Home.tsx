@@ -2,6 +2,22 @@ import { useEffect } from 'react'
 import { motion, useReducedMotion } from 'motion/react'
 import { ArrowRight } from 'lucide-react'
 import { ButtonLink } from '@/components/ui/Button'
+import { TextFlip } from '@/components/ui/TextFlip'
+
+const QUOTE = {
+  lines: ["Behind every follow, someone's watching.", 'Some are real. Most are not.'],
+  lead: 'Every profile is a',
+  words: [
+    { text: 'loyal.', className: 'text-success' },
+    { text: 'fake.', className: 'text-warning' },
+    { text: 'ghost.', className: 'text-brand' },
+    { text: 'watcher.', className: 'text-brand' },
+  ],
+  srLabel:
+    "Behind every follow, someone's watching. Some are real. Most are not. Every profile is loyal, fake, a ghost, or a watcher.",
+}
+
+const LINE = 'text-[clamp(2rem,5vw+0.5rem,3.5rem)] leading-[1.08] tracking-[-0.04em] text-balance'
 
 export default function Home() {
   const reduce = useReducedMotion()
@@ -22,12 +38,18 @@ export default function Home() {
   return (
     <main
       id="main"
-      className="mx-auto flex w-full max-w-[1200px] flex-col items-center px-6 pb-24 pt-16 text-center sm:pt-24 lg:pt-[140px]"
+      className="mx-auto flex w-full max-w-[1200px] flex-col items-center px-6 pb-24 pt-12 text-center sm:pt-16 lg:pt-20"
     >
-      <motion.h1 className="font-sans font-medium tracking-[-0.04em] text-foreground" {...reveal(0)}>
-        <span className="block text-[clamp(3rem,12vw+0.5rem,6rem)] leading-[1.05]">Who doesn't</span>
-        <span className="block pb-2 font-serif text-[clamp(3.5rem,14vw+0.5rem,7rem)] font-normal italic leading-[1.15] tracking-[-0.02em]">
-          follow you back?
+      <motion.h1
+        aria-label={QUOTE.srLabel}
+        className="font-sans font-medium text-foreground"
+        {...reveal(0)}
+      >
+        <span className={`${LINE} block text-foreground`}>{QUOTE.lines[0]}</span>
+        <span className={`${LINE} block text-muted-foreground`}>{QUOTE.lines[1]}</span>
+        <span className="mt-2 block text-balance font-serif text-[clamp(2.75rem,8vw+0.5rem,6rem)] font-normal italic leading-[1.2] tracking-[-0.02em]">
+          {QUOTE.lead}{' '}
+          <TextFlip words={QUOTE.words} className="ml-[0.1em]" />
         </span>
       </motion.h1>
       <motion.p

@@ -19,6 +19,7 @@ import { SortMenu } from '@/components/ui/SortMenu'
 import { Stat, StatLoading } from '@/components/ui/Stat'
 import { Tab, TabList, TabPanel, Tabs } from '@/components/ui/Tabs'
 import { useToast } from '@/components/ui/Toast'
+import { TextFlip } from '@/components/ui/TextFlip'
 import { Tooltip } from '@/components/ui/Tooltip'
 import type { SortKey } from '@/lib/types'
 import { useTheme } from '@/lib/theme'
@@ -45,6 +46,7 @@ export default function Kitchen() {
   const [file, setFile] = useState<File | null>(null)
   const [rejected, setRejected] = useState(false)
   const [shown, setShown] = useState(8)
+  const [flipPaused, setFlipPaused] = useState(false)
 
   return (
     <main className="mx-auto w-full max-w-[870px] px-6 pb-32">
@@ -197,6 +199,34 @@ export default function Kitchen() {
         <ErrorCard kind="missing-files" files={[{ name: 'followers_1.json', status: 'missing' }, { name: 'following.json', status: 'found' }]} onRetry={() => undefined} />
         <ErrorCard kind="html" files={[{ name: 'index.html', status: 'found' }, { name: 'followers_1.json', status: 'missing' }]} onRetry={() => undefined} />
         <ErrorCard kind="unreadable" onRetry={() => undefined} onTryAgain={() => undefined} />
+      </Section>
+
+      <Section title="TextFlip">
+        <Row>
+          <Button variant="outline" aria-pressed={flipPaused} onClick={() => setFlipPaused((p) => !p)}>
+            {flipPaused ? 'Resume' : 'Pause'}
+          </Button>
+          <span className="text-sm text-muted-foreground">Also pauses on hover, focus, hidden tab and off-screen.</span>
+        </Row>
+        <p className="font-serif text-[clamp(2.75rem,8vw+0.5rem,6rem)] italic leading-[1.2] tracking-[-0.02em]">
+          Every profile is a{' '}
+          <TextFlip
+            className="ml-[0.1em]"
+            paused={flipPaused}
+            srLabel="Every profile is loyal, fake, a ghost, or a watcher."
+            words={[
+              { text: 'loyal.', className: 'text-success' },
+              { text: 'fake.', className: 'text-warning' },
+              { text: 'ghost.', className: 'text-brand' },
+              { text: 'watcher.', className: 'text-brand' },
+            ]}
+          />
+        </p>
+        <p className="text-lg">
+          Your list has{' '}
+          <TextFlip paused={flipPaused} interval={1800} words={['mutuals', 'fans', 'ghosts']} className="font-medium" />{' '}
+          in it.
+        </p>
       </Section>
 
       <Section title="Toast">
