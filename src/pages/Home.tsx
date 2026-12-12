@@ -3,6 +3,7 @@ import { motion, useReducedMotion } from 'motion/react'
 import { ArrowRight } from 'lucide-react'
 import { ButtonLink } from '@/components/ui/Button'
 import { TextFlip } from '@/components/ui/TextFlip'
+import heroBust from '@/assets/hero-bust.jpg'
 
 const QUOTE = {
   lines: ["Behind every follow, someone's watching.", 'Some are real. Most are not.'],
@@ -43,6 +44,16 @@ export default function Home() {
       id="main"
       className="mx-auto flex min-h-[calc(100svh-5rem)] w-full max-w-[1320px] flex-col items-center justify-center px-6 pb-[8vh] text-center sm:min-h-[calc(100svh-6rem)]"
     >
+      {/* Decorative backdrop: the bust, blurred and dimmed behind the hero. Dark mode screens away its black background;
+          light mode inverts it and multiplies, so it reads as a faint shadowy face on the off-white page. */}
+      <div aria-hidden className="pointer-events-none fixed inset-0 -z-10 overflow-hidden bg-background">
+        <img
+          src={heroBust}
+          alt=""
+          decoding="async"
+          className="size-full scale-110 object-cover object-center opacity-[0.14] blur-[6px] contrast-[1.35] invert mix-blend-multiply [mask-image:radial-gradient(ellipse_at_center,black_35%,transparent_75%)] dark:opacity-[0.32] dark:contrast-100 dark:invert-0 dark:mix-blend-screen"
+        />
+      </div>
       <h1 aria-label={QUOTE.srLabel} className="font-sans font-medium text-foreground">
         <motion.span className={`${LINE} text-foreground`} {...reveal(0)}>
           {QUOTE.lines[0]}
