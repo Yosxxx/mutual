@@ -133,9 +133,6 @@ export function Dropzone({ file, error, onFile, onClear, onReject, className }: 
         ) : (
           <p className="text-sm font-medium text-foreground">{dragging ? 'Release to upload' : 'Drop your .zip here, or browse'}</p>
         )}
-        <p className="font-mono text-xs uppercase tracking-wider text-muted-foreground">
-          {dragging ? 'We only read followers and following' : 'One file · JSON format · All time'}
-        </p>
       </div>
     </div>
     </>
