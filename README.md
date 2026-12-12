@@ -34,7 +34,7 @@ mutual. only needs these two files from the zip:
 
 - Upload with real progress, and clear errors for a non-zip file, an HTML export, missing follower files or a damaged zip
 - Per-list headline and stats (followers, following, mutuals, fans); big counts read 12.3K / 2.5M from 10,000 up (always short on phones), with the exact number on hover
-- Time-range filters per list (Don't follow back: last 30 days, 1–3 years, over 3 years · Fans: new this month, this year, over a year · Mutuals: who followed first, new this year). Filters that would change nothing are hidden
+- Filters per list. Don't follow back and Fans: last 6 months, 6–12 months, 1–3 years, over 3 years. Mutuals: who followed first, followed back within a week or took a while, mutual 5+ years, new this year. Filters that would change nothing are hidden
 - Sort (oldest, newest, A–Z, Z–A) and username search with highlighting; the tabs, tools and filters stay pinned while you scroll
 - 10 rows at a time with **Show 10 more** and **Show all**; tab, sort, filter and search are kept in the URL
 - CSV export of the current list

@@ -33,30 +33,35 @@ const both = (acc: Account) => acc.youFollowedAt !== undefined && acc.followedYo
 const all: FilterDef = { key: 'all', label: 'All', test: () => true }
 
 // Filters only use what the export has: usernames and the two follow dates.
+const MONTH6 = 182 * DAY
+
+// Age buckets by one of the two follow dates; accounts without that date match none of them.
+const ageBuckets = (date: (a: Account) => number | undefined): FilterDef[] => {
+  const within = (lo: number, hi: number): FilterTest => (a, now) => {
+    const d = ago(date(a), now)
+    return d !== undefined && d > lo && d <= hi
+  }
+  return [
+    { key: 'last6m', label: 'Last 6 months', test: within(-Infinity, MONTH6) },
+    { key: 'm6to12', label: '6–12 months ago', test: within(MONTH6, YEAR) },
+    { key: 'y1to3', label: '1–3 years ago', test: within(YEAR, 3 * YEAR) },
+    { key: 'over3y', label: 'Over 3 years ago', test: within(3 * YEAR, Infinity) },
+  ]
+}
+
+const gap = (a: Account) => (both(a) ? Math.abs(a.youFollowedAt! - a.followedYouAt!) : undefined)
+
+// Filters only use what the export has: usernames and the two follow dates.
 const FILTERS: Record<TabKey, FilterDef[]> = {
-  notBack: [
-    all,
-    { key: 'last30', label: 'Last 30 days', test: (a, now) => (ago(a.youFollowedAt, now) ?? Infinity) <= 30 * DAY },
-    {
-      key: 'y1to3',
-      label: '1–3 years ago',
-      test: (a, now) => {
-        const d = ago(a.youFollowedAt, now)
-        return d !== undefined && d > YEAR && d <= 3 * YEAR
-      },
-    },
-    { key: 'over3y', label: 'Over 3 years ago', test: (a, now) => (ago(a.youFollowedAt, now) ?? -1) > 3 * YEAR },
-  ],
-  fans: [
-    all,
-    { key: 'thisMonth', label: 'New this month', test: (a, now) => (ago(a.followedYouAt, now) ?? Infinity) <= 30 * DAY },
-    { key: 'thisYear', label: 'This year', test: (a, now) => sameYear(a.followedYouAt, now) },
-    { key: 'overAYear', label: 'Over a year ago', test: (a, now) => (ago(a.followedYouAt, now) ?? -1) > YEAR },
-  ],
+  notBack: [all, ...ageBuckets((a) => a.youFollowedAt)],
+  fans: [all, ...ageBuckets((a) => a.followedYouAt)],
   mutuals: [
     all,
     { key: 'youFirst', label: 'You followed first', test: (a) => both(a) && a.youFollowedAt! < a.followedYouAt! },
     { key: 'theyFirst', label: 'They followed first', test: (a) => both(a) && a.followedYouAt! < a.youFollowedAt! },
+    { key: 'fastBack', label: 'Followed back within a week', test: (a) => (gap(a) ?? Infinity) <= 7 * DAY },
+    { key: 'slowBack', label: 'Took a while', test: (a) => (gap(a) ?? -1) > 7 * DAY },
+    { key: 'longTime', label: 'Mutual 5+ years', test: (a, now) => (ago(tabDate(a, 'mutuals'), now) ?? -1) > 5 * YEAR },
     { key: 'newThisYear', label: 'New this year', test: (a, now) => sameYear(tabDate(a, 'mutuals'), now) },
   ],
 }
