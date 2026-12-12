@@ -30,6 +30,7 @@ npm run sample       # regenerate sample/mutual-sample-export.zip
 - Fonts: Geist (UI), Instrument Serif italic (only the big headline lines), Geist Mono (counts, row numbers, file tree).
 - Hairline borders, pill buttons, shadows only on menus and toasts. No `transition-all`; animate transform/opacity/colors. Every control keeps a visible `:focus-visible` ring. Respect `prefers-reduced-motion`.
 - Things the user has asked for and settled: no animation when switching Results tabs; tab widths don't change when active; row dividers are straight; sort/search are borderless pills; 10 rows per page with Show all; filters are time ranges per tab (defined with their test in `FILTERS` in query.ts), and chips with 0 matches or matching everyone are hidden; the Home quote and its flipping words live in the `QUOTE` constant in `src/pages/Home.tsx`; no background image on Home.
+- Display counts with `formatCompact` (full below 10,000, then 12.3K / 2.5M) and keep the exact `formatCount` value in a `title` or sr-only text; running text like "Showing 10 of 1,284" stays exact.
 - Global CSS that should be overridable goes in `@layer base` (unlayered rules beat Tailwind utilities).
 
 ## Checking changes
