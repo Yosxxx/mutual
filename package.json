@@ -9,7 +9,8 @@
     "lint": "oxlint",
     "preview": "vite preview",
     "fixtures": "node scripts/make-fixtures.mjs",
-    "test:parse": "node scripts/test-parse.mts"
+    "test:parse": "node scripts/test-parse.mts",
+    "sample": "node scripts/make-sample.mts"
   },
   "dependencies": {
     "@fontsource-variable/geist": "^5.3.1",
