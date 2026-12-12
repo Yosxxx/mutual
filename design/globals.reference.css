@@ -1,0 +1,225 @@
+/* mutual. — design tokens (shadcn/ui + Tailwind CSS v4)
+ * Mirrors the Figma file "Social Lens — Redesign" → Foundations page.
+ * Layers: Primitives → Theme (Light :root / Dark .dark, shadcn names) → Scale.
+ * Change the brand color in ONE place: --brand (and --ring / --not-back follow it).
+ */
+@import "tailwindcss";
+@import "tw-animate-css";
+
+@custom-variant dark (&:is(.dark *));
+
+/* ---------- Primitives (never use directly in components) ---------- */
+:root {
+  --neutral-0: #ffffff;
+  --neutral-50: #f6f5f1;
+  --neutral-75: #f3f2ee;
+  --neutral-100: #efede7;
+  --neutral-200: #e3e0d8;
+  --neutral-300: #cfcbc0;
+  --neutral-350: #a9a69e;
+  --neutral-400: #9a978f;
+  --neutral-500: #6f6c66;
+  --neutral-600: #5f5d58;
+  --neutral-700: #3a3936;
+  --neutral-800: #2a2927;
+  --neutral-850: #242321;
+  --neutral-900: #171716;
+  --neutral-925: #121212;
+  --neutral-950: #0e0e0d;
+
+  --ultramarine-50: #eeeefe;
+  --ultramarine-300: #8c8cff;
+  --ultramarine-500: #3b3bf0;
+  --ultramarine-700: #2424b8;
+  --ultramarine-900: #1a1a45;
+
+  --green-100: #ddf3e9;
+  --green-400: #3cc48c;
+  --green-600: #1f9d6b;
+  --green-700: #11704b;
+  --green-900: #12291f;
+
+  --amber-100: #fbf0dc;
+  --amber-400: #e0a546;
+  --amber-600: #b7791f;
+  --amber-700: #8a5a12;
+  --amber-900: #2e2412;
+
+  --red-100: #fde4e1;
+  --red-400: #f87171;
+  --red-600: #dc2626;
+  --red-700: #b91c1c;
+  --red-900: #3b1414;
+
+  --coral-400: #ff6b4a;
+  --coral-500: #ff5a36;
+}
+
+/* ---------- Theme / Light ---------- */
+:root {
+  --background: var(--neutral-50);
+  --foreground: var(--neutral-925);
+  --card: var(--neutral-0);
+  --card-foreground: var(--neutral-925);
+  --popover: var(--neutral-0);
+  --popover-foreground: var(--neutral-925);
+  --primary: var(--neutral-925);
+  --primary-foreground: var(--neutral-0);
+  --primary-hover: var(--neutral-700);
+  --secondary: var(--neutral-100);
+  --secondary-foreground: var(--neutral-925);
+  --secondary-hover: var(--neutral-200);
+  --muted: var(--neutral-100);
+  --muted-foreground: var(--neutral-600);
+  --subtle-foreground: var(--neutral-500); /* 4.8:1 on background */
+  --accent: var(--neutral-100); /* shadcn "accent" = hover background, NOT the brand color */
+  --accent-foreground: var(--neutral-925);
+  --destructive: var(--red-700);
+  --destructive-foreground: var(--neutral-0);
+  --destructive-muted: var(--red-100);
+  --destructive-hover: var(--red-600);
+  --border: var(--neutral-200);
+  --input: var(--neutral-300);
+  --ring: var(--ultramarine-500);
+
+  --brand: var(--ultramarine-500);
+  --brand-foreground: var(--neutral-0);
+  --brand-muted: var(--ultramarine-50);
+  --success: var(--green-700); /* mutuals, 5.3:1 on success-muted */
+  --success-muted: var(--green-100);
+  --warning: var(--amber-700); /* fans, 5.2:1 on warning-muted */
+  --warning-muted: var(--amber-100);
+  --not-back: var(--brand); /* don't follow back */
+
+  /* Scale */
+  --radius-sm: 6px;
+  --radius-md: 8px;
+  --radius-lg: 12px;
+  --radius-xl: 16px;
+  --radius-2xl: 24px;
+  --radius-full: 9999px;
+  --radius: var(--radius-lg); /* shadcn base radius */
+
+  --border-hairline: 1px;
+  --border-strong: 1.5px;
+  --border-focus: 2px;
+}
+
+/* ---------- Theme / Dark ---------- */
+.dark {
+  --background: var(--neutral-950);
+  --foreground: var(--neutral-75);
+  --card: var(--neutral-900);
+  --card-foreground: var(--neutral-75);
+  --popover: var(--neutral-900);
+  --popover-foreground: var(--neutral-75);
+  --primary: var(--neutral-75);
+  --primary-foreground: var(--neutral-925);
+  --primary-hover: var(--neutral-300);
+  --secondary: var(--neutral-850);
+  --secondary-foreground: var(--neutral-75);
+  --secondary-hover: var(--neutral-800);
+  --muted: var(--neutral-850);
+  --muted-foreground: var(--neutral-350);
+  --subtle-foreground: var(--neutral-400); /* 6.6:1 on background */
+  --accent: var(--neutral-850);
+  --accent-foreground: var(--neutral-75);
+  --destructive: var(--red-400);
+  --destructive-foreground: var(--neutral-950);
+  --destructive-muted: var(--red-900);
+  --destructive-hover: var(--red-600);
+  --border: var(--neutral-800);
+  --input: var(--neutral-700);
+  --ring: var(--ultramarine-300);
+
+  --brand: var(--ultramarine-300);
+  --brand-foreground: var(--neutral-950);
+  --brand-muted: var(--ultramarine-900);
+  --success: var(--green-400);
+  --success-muted: var(--green-900);
+  --warning: var(--amber-400);
+  --warning-muted: var(--amber-900);
+}
+
+/* ---------- Expose to Tailwind (bg-background, text-muted-foreground, border-border …) ---------- */
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-primary-hover: var(--primary-hover);
+  --color-secondary-hover: var(--secondary-hover);
+  --color-destructive-hover: var(--destructive-hover);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-subtle-foreground: var(--subtle-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
+  --color-destructive-muted: var(--destructive-muted);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-brand: var(--brand);
+  --color-brand-foreground: var(--brand-foreground);
+  --color-brand-muted: var(--brand-muted);
+  --color-success: var(--success);
+  --color-success-muted: var(--success-muted);
+  --color-warning: var(--warning);
+  --color-warning-muted: var(--warning-muted);
+  --color-not-back: var(--not-back);
+
+  --radius-sm: 6px;
+  --radius-md: 8px;
+  --radius-lg: 12px;
+  --radius-xl: 16px;
+  --radius-2xl: 24px;
+
+  --font-sans: var(--font-geist-sans);
+  --font-mono: var(--font-geist-mono);
+  --font-serif: var(--font-instrument-serif);
+
+  --ease-out-soft: cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+/* ---------- Base + border rules ---------- */
+@layer base {
+  * {
+    @apply border-border outline-ring/50; /* default border color = hairline */
+  }
+  body {
+    @apply bg-background text-foreground antialiased;
+  }
+  /* Focus: 2px ring, 2px offset, never removed */
+  :focus-visible {
+    outline: var(--border-focus) solid var(--ring);
+    outline-offset: 2px;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+      scroll-behavior: auto !important;
+    }
+  }
+}
+
+/* Border rules (see Figma → Foundations → Border rules)
+ * Hairline   border border-border             dividers, cards, rows (bottom edge only)
+ * Field      border border-input              inputs; dropzone: border-dashed
+ * Emphasis   border-b-[1.5px] border-foreground  active tab underline only
+ * Focus      handled by :focus-visible above
+ * Error      border border-destructive        + helper text, no red fills
+ * Brand edge border-[1.5px] border-brand      one highlighted card per screen
+ * Shadows only on popovers, menus, toasts.
+ */
