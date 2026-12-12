@@ -33,10 +33,12 @@ mutual. only needs these two files from the zip:
 ## Features
 
 - Upload with real progress, and clear errors for a non-zip file, an HTML export, missing follower files or a damaged zip
-- Per-list headline and stats (followers, following, mutuals, fans)
-- Filters (followed over a year ago, followed you this year, who followed first), sort (oldest, newest, A–Z, Z–A) and username search with highlighting
+- Per-list headline and stats (followers, following, mutuals, fans); big counts read 12.3K / 2.5M from 10,000 up (always short on phones), with the exact number on hover
+- Time-range filters per list (Don't follow back: last 30 days, 1–3 years, over 3 years · Fans: new this month, this year, over a year · Mutuals: who followed first, new this year). Filters that would change nothing are hidden
+- Sort (oldest, newest, A–Z, Z–A) and username search with highlighting; the tabs, tools and filters stay pinned while you scroll
 - 10 rows at a time with **Show 10 more** and **Show all**; tab, sort, filter and search are kept in the URL
 - CSV export of the current list
+- Back-to-top and jump-to-bottom buttons on Results and Docs
 - Light and dark mode, keyboard accessible, respects reduced motion, works down to 375px wide
 
 ## Run locally
@@ -64,7 +66,7 @@ npm run dev          # http://localhost:5173
 src/
   pages/               Home, Docs, Upload, Results (+ results/ sections), NotFound
   components/ui/       Button, Tabs, TextFlip, Dropzone, ResultRow, SortMenu, SearchField, LoadMore, Toast…
-  components/layout/   Nav, Layout, OverlayScrollbar
+  components/layout/   Nav, Layout, OverlayScrollbar, ScrollJump
   lib/instagram/       parse.ts (zip → accounts), analyze.ts (mutuals / fans / don't follow back), sample.ts
   lib/results/         filters, sort, search, row text, CSV, URL state
   lib/                 types.ts, store.tsx (sessionStorage), theme.tsx, utils.ts

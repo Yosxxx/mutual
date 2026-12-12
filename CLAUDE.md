@@ -20,7 +20,9 @@ npm run sample       # regenerate sample/mutual-sample-export.zip
 - `src/lib/instagram/*` and `src/lib/results/*` use relative imports with `.ts` extensions so the Node test scripts can import them. Keep it that way; the app code elsewhere uses the `@/` alias.
 - `src/lib/results/query.ts`: filters, sort, search, row text, headlines, `PAGE_SIZE = 10`, `loadMoreLabel`, CSV. `useResultsQuery.ts` keeps tab/sort/filter/q in the URL.
 - `src/lib/store.tsx`: the analysis lives in React state, mirrored to `sessionStorage` (`mutual:analysis`).
-- Pages are lazy-loaded in `App.tsx` (Home is eager); `Layout` wraps the outlet in `Suspense` and mounts `ToastProvider` and `OverlayScrollbar`.
+- Pages are lazy-loaded in `App.tsx` (Home is eager); `Layout` wraps the outlet in `Suspense` and mounts `ToastProvider` and `OverlayScrollbar`. `ScrollJump` (top/bottom buttons) is mounted by Docs and Results.
+- Results: the Toolbar and filter chips sit in one `sm:sticky` block with `bg-background` (not sticky on phones). `ResultRow` extends 12px/16px past the column (`-mx` + matching `px`) for an even, rounded hover fill; its divider is an inset `::after`, hidden on the hovered row and the row above via the `.result-row` rule in `index.css`.
+- `src/lib/utils.ts`: `formatCount` (exact), `formatCompact` (full below 10,000, then K/M), `formatShort` (always K/M; stats on phones).
 - `TextFlip` (Home hero): Motion animates the pill width to pre-measured word widths, GSAP rolls the letters; the pill clips with `overflow-hidden`; widths are re-measured after every flip.
 
 ## Design rules
@@ -29,9 +31,10 @@ npm run sample       # regenerate sample/mutual-sample-export.zip
 - Colours, radii and fonts come only from the tokens in `src/index.css` (shadcn names: `bg-background`, `text-muted-foreground`, `text-brand`, `border-border`…). No hex in components. Light and dark mode both have to work.
 - Fonts: Geist (UI), Instrument Serif italic (only the big headline lines), Geist Mono (counts, row numbers, file tree).
 - Hairline borders, pill buttons, shadows only on menus and toasts. No `transition-all`; animate transform/opacity/colors. Every control keeps a visible `:focus-visible` ring. Respect `prefers-reduced-motion`.
-- Things the user has asked for and settled: no animation when switching Results tabs; tab widths don't change when active; row dividers are straight; sort/search are borderless pills; 10 rows per page with Show all; filters are time ranges per tab (defined with their test in `FILTERS` in query.ts), and chips with 0 matches or matching everyone are hidden; the Home quote and its flipping words live in the `QUOTE` constant in `src/pages/Home.tsx`; no background image on Home.
-- Display counts with `formatCompact` (full below 10,000, then 12.3K / 2.5M) and keep the exact `formatCount` value in a `title` or sr-only text; running text like "Showing 10 of 1,284" stays exact.
-- Global CSS that should be overridable goes in `@layer base` (unlayered rules beat Tailwind utilities).
+- Things the user has asked for and settled: no animation when switching Results tabs; tab widths don't change when active; row dividers are straight, inset, and fade around the hovered row; the number and View have equal padding; sort/search are borderless pills; 10 rows per page with Show all; the toolbar and filters stay pinned while scrolling (from 640px); Docs puts the export-page button after step 5; the Upload page has a "try sample data" link; filters are time ranges per tab (defined with their test in `FILTERS` in query.ts), and chips with 0 matches or matching everyone are hidden; the Home quote and its flipping words live in the `QUOTE` constant in `src/pages/Home.tsx`; no background image on Home.
+- Display counts with `formatCompact` (full below 10,000, then 12.3K / 2.5M; the stats row uses `formatShort` on phones) and keep the exact `formatCount` value in a `title` or sr-only text; running text like "Showing 10 of 1,284" stays exact.
+- Global CSS that should be overridable goes in `@layer base` (unlayered rules beat Tailwind utilities); component rules like `.result-row` go in `@layer components`.
+- When the user asks "what's the best design for X", answer with a recommendation and ask before changing code.
 
 ## Checking changes
 
