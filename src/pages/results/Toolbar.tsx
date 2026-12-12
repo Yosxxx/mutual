@@ -1,0 +1,56 @@
+import { Download } from 'lucide-react'
+import type { SortKey, TabKey } from '@/lib/types'
+import { Button } from '@/components/ui/Button'
+import { SearchField } from '@/components/ui/SearchField'
+import { SortMenu } from '@/components/ui/SortMenu'
+import { Tab, TabList } from '@/components/ui/Tabs'
+import { TAB_LABELS } from '@/lib/results/query'
+
+export const TAB_ORDER: TabKey[] = ['notBack', 'fans', 'mutuals']
+
+interface ToolbarProps {
+  counts: Record<TabKey, number>
+  sort: SortKey
+  onSort: (s: SortKey) => void
+  q: string
+  onQ: (q: string) => void
+  onExport: () => void
+  exportDisabled: boolean
+}
+
+/** Must be rendered inside <Tabs>. Tabs left, tools right; wraps below 900px. */
+export function Toolbar({ counts, sort, onSort, q, onQ, onExport, exportDisabled }: ToolbarProps) {
+  return (
+    <div className="mt-12 flex flex-wrap items-center justify-between gap-x-4 gap-y-3 sm:mt-16 min-[900px]:flex-nowrap min-[900px]:border-b min-[900px]:border-border">
+      <div className="w-full max-[899px]:border-b max-[899px]:border-border min-[900px]:w-auto min-[900px]:shrink-0">
+        <TabList
+          aria-label="Result lists"
+          className="gap-5 max-sm:overflow-x-auto max-sm:pb-px max-sm:[scrollbar-width:none] sm:gap-8"
+        >
+          {TAB_ORDER.map((t) => (
+            <Tab key={t} value={t} label={TAB_LABELS[t]} count={counts[t]} />
+          ))}
+        </TabList>
+      </div>
+      <div className="flex w-full flex-wrap items-center gap-3 max-[899px]:pt-1 min-[900px]:w-auto min-[900px]:flex-nowrap">
+        <SortMenu value={sort} onChange={onSort} className="shrink-0" />
+        <SearchField
+          value={q}
+          onChange={onQ}
+          label="Filter usernames"
+          className="max-sm:order-first sm:w-[216px] min-[900px]:min-w-[160px] min-[900px]:shrink"
+        />
+        <Button
+          variant="ghost"
+          size="md"
+          leadingIcon={Download}
+          onClick={onExport}
+          disabled={exportDisabled}
+          className="shrink-0 min-[900px]:ml-1"
+        >
+          Export CSV
+        </Button>
+      </div>
+    </div>
+  )
+}

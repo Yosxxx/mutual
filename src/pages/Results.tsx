@@ -1,0 +1,178 @@
+import { useDeferredValue, useEffect, useMemo, useState } from 'react'
+import type { Analysis, TabKey } from '@/lib/types'
+import { useAnalysis } from '@/lib/store'
+import { useResultsQuery } from '@/lib/results/useResultsQuery'
+import {
+  PAGE_SIZE,
+  TAB_LABELS,
+  applyFilter,
+  applySearch,
+  applySort,
+  downloadCsv,
+  filtersFor,
+  normaliseQuery,
+  tabAccounts,
+} from '@/lib/results/query'
+import { Button, ButtonLink } from '@/components/ui/Button'
+import { EmptyState } from '@/components/ui/EmptyState'
+import { FilterChip } from '@/components/ui/FilterChip'
+import { TabPanel, Tabs } from '@/components/ui/Tabs'
+import { useToast } from '@/components/ui/Toast'
+import { Headline } from './results/Headline'
+import { ResultList } from './results/ResultList'
+import { StatsRow } from './results/StatsRow'
+import { TAB_ORDER, Toolbar } from './results/Toolbar'
+
+const shell = 'mx-auto w-full max-w-[928px] px-6 pb-24'
+
+const ALL_CLEAR: Record<TabKey, { title: string; description: string }> = {
+  notBack: {
+    title: 'Everyone you follow follows you back.',
+    description: 'Nobody to unfollow. Check again with a newer export later.',
+  },
+  fans: { title: 'No fans right now.', description: 'Everyone who follows you, you follow back.' },
+  mutuals: { title: 'No mutuals yet.', description: 'Nobody you follow follows you back so far.' },
+}
+
+const isTab = (v: string): v is TabKey => TAB_ORDER.some((t) => t === v)
+
+export default function Results() {
+  const { analysis } = useAnalysis()
+  if (!analysis) {
+    return (
+      <main className={shell}>
+        <EmptyState
+          variant="all-clear"
+          title="Nothing to show yet."
+          description="Upload your Instagram export to see your results."
+          action={
+            <ButtonLink to="/upload" variant="primary" size="lg">
+              Upload your export →
+            </ButtonLink>
+          }
+        />
+      </main>
+    )
+  }
+  return <ResultsView analysis={analysis} />
+}
+
+function ResultsView({ analysis }: { analysis: Analysis }) {
+  const { tab, sort, filter, q, setTab, setSort, setFilter, setQ } = useResultsQuery()
+  const toast = useToast()
+  const dq = useDeferredValue(q)
+
+  useEffect(() => {
+    document.title = `${TAB_LABELS[tab]} · mutual.`
+  }, [tab])
+
+  const tabList = useMemo(() => tabAccounts(analysis, tab), [analysis, tab])
+  const filtered = useMemo(() => applyFilter(tabList, tab, filter), [tabList, tab, filter])
+  const searched = useMemo(() => applySearch(filtered, dq), [filtered, dq])
+  const list = useMemo(() => applySort(searched, tab, sort), [searched, tab, sort])
+  const filterCounts = useMemo(
+    () => filtersFor(tab).map((f) => ({ ...f, count: applyFilter(tabList, tab, f.key).length })),
+    [tabList, tab],
+  )
+  const counts: Record<TabKey, number> = {
+    notBack: analysis.notBack.length,
+    fans: analysis.fans.length,
+    mutuals: analysis.mutuals.length,
+  }
+
+  // Page size resets whenever the view changes (derived from a key, no effect needed).
+  const viewKey = `${tab}|${filter}|${sort}|${dq}`
+  const [page, setPage] = useState({ key: viewKey, count: PAGE_SIZE })
+  const count = page.key === viewKey ? page.count : PAGE_SIZE
+
+  const onExport = () => {
+    if (list.length === 0) return
+    const filename = downloadCsv(list, tab)
+    toast({ title: 'CSV exported', description: filename })
+  }
+
+  const searching = normaliseQuery(dq) !== ''
+
+  let body
+  if (tabList.length === 0) {
+    const c = ALL_CLEAR[tab]
+    body = (
+      <EmptyState
+        variant="all-clear"
+        title={c.title}
+        description={c.description}
+        action={
+          <ButtonLink to="/upload" variant="outline" size="lg">
+            Upload a newer export
+          </ButtonLink>
+        }
+      />
+    )
+  } else if (list.length === 0 && searching) {
+    body = (
+      <EmptyState
+        variant="no-matches"
+        title={`No usernames match “${dq}”.`}
+        action={
+          <Button variant="ghost" size="lg" onClick={() => setQ('')}>
+            Clear search
+          </Button>
+        }
+      />
+    )
+  } else if (list.length === 0) {
+    body = (
+      <EmptyState
+        variant="all-clear"
+        title="Nobody here for this filter."
+        action={
+          <Button variant="ghost" size="lg" onClick={() => setFilter('all')}>
+            Show all
+          </Button>
+        }
+      />
+    )
+  } else {
+    body = (
+      <ResultList
+        list={list}
+        tab={tab}
+        q={dq}
+        count={count}
+        onCount={(n) => setPage({ key: viewKey, count: n })}
+      />
+    )
+  }
+
+  return (
+    <main className={shell}>
+      <Headline tab={tab} count={tabList.length} />
+      <StatsRow analysis={analysis} />
+      <Tabs value={tab} onValueChange={(v) => isTab(v) && setTab(v)}>
+        <Toolbar
+          counts={counts}
+          sort={sort}
+          onSort={setSort}
+          q={q}
+          onQ={setQ}
+          onExport={onExport}
+          exportDisabled={list.length === 0}
+        />
+        <TabPanel value={tab}>
+          <div role="group" aria-label="Filter" className="flex flex-wrap gap-2 pb-2 pt-5">
+            {filterCounts.map((f) => (
+              <FilterChip
+                key={f.key}
+                label={f.label}
+                count={f.count}
+                selected={f.key === filter}
+                onClick={() => setFilter(f.key)}
+              />
+            ))}
+          </div>
+          {body}
+        </TabPanel>
+      </Tabs>
+    </main>
+  )
+}
