@@ -32,21 +32,21 @@ export function Toolbar({ counts, sort, onSort, q, onQ, onExport, exportDisabled
           ))}
         </TabList>
       </div>
-      <div className="flex w-full flex-wrap items-center gap-3 max-[899px]:pt-1 min-[900px]:w-auto min-[900px]:flex-nowrap">
+      <div className="flex w-full flex-wrap items-center gap-1.5 max-[899px]:pt-1 min-[900px]:w-auto min-[900px]:flex-nowrap">
         <SortMenu value={sort} onChange={onSort} className="shrink-0" />
         <SearchField
           value={q}
           onChange={onQ}
           label="Filter usernames"
-          className="max-sm:order-first sm:w-[216px] min-[900px]:min-w-[160px] min-[900px]:shrink"
+          className="max-sm:order-first sm:w-[200px] min-[900px]:w-[160px] min-[1100px]:w-[200px] min-[900px]:shrink"
         />
         <Button
           variant="ghost"
-          size="md"
+          size="sm"
           leadingIcon={Download}
           onClick={onExport}
           disabled={exportDisabled}
-          className="shrink-0 min-[900px]:ml-1"
+          className="h-9 shrink-0 rounded-full px-3 text-sm text-muted-foreground hover:text-foreground"
         >
           Export CSV
         </Button>

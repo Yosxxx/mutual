@@ -16,7 +16,7 @@ interface SearchFieldProps {
 export function SearchField({
   value,
   onChange,
-  placeholder = 'Filter usernames',
+  placeholder = 'Search usernames',
   label,
   className,
   ref,
@@ -31,13 +31,8 @@ export function SearchField({
   }
 
   return (
-    <div
-      className={cn(
-        'group relative flex h-10 w-full items-center rounded-lg border border-input bg-transparent text-sm transition-[background-color,border-color] duration-150 hover:bg-accent focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-ring sm:w-[220px]',
-        className,
-      )}
-    >
-      <Search aria-hidden className="pointer-events-none absolute left-3 size-4 text-muted-foreground" />
+    <div className={cn('relative flex h-9 w-full items-center sm:w-[200px]', className)}>
+      <Search aria-hidden className="pointer-events-none absolute left-3 size-3.5 text-muted-foreground" />
       <input
         ref={ref}
         id={id}
@@ -50,14 +45,14 @@ export function SearchField({
         autoComplete="off"
         autoCapitalize="off"
         spellCheck={false}
-        className="h-full w-full rounded-lg bg-transparent pl-9 pr-9 text-foreground outline-none placeholder:text-muted-foreground"
+        className="h-9 w-full rounded-full bg-muted/70 pl-9 pr-8 text-sm text-foreground transition-[color,background-color,box-shadow] duration-150 placeholder:text-subtle-foreground hover:bg-muted focus-visible:bg-card focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
       />
       {value && (
         <button
           type="button"
           aria-label="Clear search"
           onClick={() => onChange('')}
-          className="absolute right-1.5 inline-flex size-7 cursor-pointer items-center justify-center rounded-full text-muted-foreground transition-[color,background-color] hover:bg-muted hover:text-foreground"
+          className="absolute right-1.5 inline-flex size-6 cursor-pointer items-center justify-center rounded-full text-muted-foreground transition-[color,background-color] hover:bg-accent hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
         >
           <X aria-hidden className="size-3.5" />
         </button>

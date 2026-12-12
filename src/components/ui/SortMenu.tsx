@@ -1,5 +1,5 @@
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react'
-import { Check, ChevronDown } from 'lucide-react'
+import { ArrowUpDown, Check } from 'lucide-react'
 import { useCallback, useEffect, useId, useRef, useState, type KeyboardEvent, type ReactNode, type Ref } from 'react'
 import type { SortKey } from '@/lib/types'
 import { cn } from '@/lib/utils'
@@ -20,7 +20,7 @@ interface SortTriggerProps {
   ref?: Ref<HTMLButtonElement>
 }
 
-/** "Sort  Oldest first ⌄" */
+/** Ghost pill: "⇅ Oldest first" */
 export function SortTrigger({ valueLabel, open, menuId, onClick, onKeyDown, ref }: SortTriggerProps) {
   return (
     <button
@@ -31,14 +31,14 @@ export function SortTrigger({ valueLabel, open, menuId, onClick, onKeyDown, ref 
       aria-controls={open ? menuId : undefined}
       onClick={onClick}
       onKeyDown={onKeyDown}
-      className="inline-flex h-10 cursor-pointer items-center gap-2 whitespace-nowrap rounded-lg border border-input bg-transparent px-3.5 text-[13px] transition-[background-color,border-color] duration-150 hover:bg-accent"
+      aria-label={`Sort: ${valueLabel}`}
+      className={cn(
+        'inline-flex h-9 cursor-pointer items-center gap-1.5 whitespace-nowrap rounded-full px-3 text-sm text-muted-foreground transition-[color,background-color] duration-150 hover:bg-accent hover:text-foreground',
+        open && 'bg-accent text-foreground',
+      )}
     >
-      <span className="text-muted-foreground">Sort</span>
+      <ArrowUpDown aria-hidden className="size-3.5 shrink-0 text-muted-foreground" />
       <span className="font-medium text-foreground">{valueLabel}</span>
-      <ChevronDown
-        aria-hidden
-        className={cn('size-4 text-muted-foreground transition-[transform] duration-150', open && 'rotate-180')}
-      />
     </button>
   )
 }
@@ -167,7 +167,7 @@ export function SortMenu({ value, onChange, className }: SortMenuProps) {
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, transition: { duration: 0.1 } }}
             transition={{ duration: 0.15, ease: [0.2, 0.8, 0.2, 1] }}
-            className="absolute left-0 top-full z-40 mt-1.5 w-52 rounded-xl border border-border bg-popover p-1.5 text-popover-foreground shadow-floating"
+            className="absolute right-0 top-full z-40 mt-1.5 w-52 rounded-xl border border-border bg-popover p-1.5 text-popover-foreground shadow-floating"
           >
             {SORT_OPTIONS.map((option, i) => (
               <MenuItem
