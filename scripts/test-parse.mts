@@ -1,0 +1,114 @@
+import { readFile } from 'node:fs/promises'
+import { fileURLToPath } from 'node:url'
+import path from 'node:path'
+import assert from 'node:assert/strict'
+import { parseExport } from '../src/lib/instagram/parse.ts'
+import { makeSampleAnalysis } from '../src/lib/instagram/sample.ts'
+import { ParseError } from '../src/lib/types.ts'
+import type { ExportFileCheck, ParseErrorKind, ParseProgress } from '../src/lib/types.ts'
+import {
+  applyFilter, applySearch, applySort, headline, loadMoreLabel, relativeTime, rowMeta, tabDate, toCsv,
+} from '../src/lib/results/query.ts'
+
+const dir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', 'fixtures')
+const expected = JSON.parse(await readFile(path.join(dir, 'expected.json'), 'utf8')) as Record<string, number>
+
+let failed = 0
+async function check(label: string, fn: () => Promise<void> | void) {
+  try {
+    await fn()
+    console.log(`PASS  ${label}`)
+  } catch (e) {
+    failed++
+    console.log(`FAIL  ${label}\n      ${e instanceof Error ? e.message : String(e)}`)
+  }
+}
+
+async function load(name: string, type: string): Promise<File> {
+  return new File([await readFile(path.join(dir, name))], name, { type })
+}
+
+async function expectOk(name: string) {
+  const progress: ParseProgress[] = []
+  const a = await parseExport(await load(name, 'application/zip'), (p) => progress.push(p))
+  assert.equal(a.mutuals.length, expected.mutuals, 'mutuals')
+  assert.equal(a.fans.length, expected.fans, 'fans')
+  assert.equal(a.notBack.length, expected.notBack, 'notBack')
+  assert.equal(a.followers.length, expected.followers, 'followers')
+  assert.equal(a.following.length, expected.following, 'following')
+  assert.ok(a.mutuals.every((m) => m.followedYouAt && m.youFollowedAt), 'mutuals have both dates')
+  assert.ok(a.notBack.every((m) => m.youFollowedAt && !m.followedYouAt), 'notBack dates')
+  assert.ok(a.fans.every((m) => m.followedYouAt && !m.youFollowedAt), 'fan dates')
+  assert.ok(a.notBack.every((m) => m.username === m.username.toLowerCase()), 'lowercase')
+  assert.ok(a.notBack[0].youFollowedAt! > 1_000_000_000_000, 'timestamps are ms')
+  assert.equal(a.notBack[0].href, `https://www.instagram.com/${a.notBack[0].username}/`)
+  assert.equal(progress.at(-1)?.step, 'Comparing lists')
+  assert.equal(progress.at(-1)?.ratio, 1)
+  assert.ok(progress.some((p) => p.step === 'Reading followers_2.json'), 'reads part 2')
+  assert.ok(progress.every((p, i) => i === 0 || p.ratio >= progress[i - 1].ratio), 'monotonic')
+}
+
+async function expectError(name: string, type: string, kind: ParseErrorKind, files: ExportFileCheck[] = []) {
+  try {
+    await parseExport(await load(name, type))
+  } catch (e) {
+    assert.ok(e instanceof ParseError, `expected ParseError, got ${String(e)}`)
+    assert.equal(e.kind, kind)
+    assert.deepEqual(e.files, files)
+    return
+  }
+  assert.fail(`expected ParseError(${kind})`)
+}
+
+await check('export-new.zip (connections/, title usernames, 2 parts)', () => expectOk('export-new.zip'))
+await check('export-old.zip (no connections/, value field, mixed case)', () => expectOk('export-old.zip'))
+await check('export-html.zip -> html', () => expectError('export-html.zip', 'application/zip', 'html', [
+  { name: 'followers_1.html', status: 'found' },
+  { name: 'followers_1.json', status: 'missing' },
+  { name: 'following.json', status: 'missing' },
+]))
+await check('export-missing.zip -> missing-files', () => expectError('export-missing.zip', 'application/zip', 'missing-files', [
+  { name: 'followers_1.json', status: 'missing' },
+  { name: 'following.json', status: 'missing' },
+]))
+await check('export-corrupt.zip -> unreadable', () => expectError('export-corrupt.zip', 'application/zip', 'unreadable'))
+await check('not-a-zip.txt -> wrong-file', () => expectError('not-a-zip.txt', 'text/plain', 'wrong-file'))
+
+await check('sample analysis counts', () => {
+  const s = makeSampleAnalysis()
+  assert.equal(s.followers.length, 1284)
+  assert.equal(s.following.length, 1032)
+  assert.equal(s.mutuals.length, 984)
+  assert.equal(s.fans.length, 300)
+  assert.equal(s.notBack.length, 48)
+})
+
+await check('query helpers', () => {
+  const now = Date.UTC(2025, 5, 15)
+  const day = 86_400_000
+  assert.equal(relativeTime(now - 3 * 365.25 * day, now), '3 years ago')
+  assert.equal(relativeTime(now - 400 * day, now), '1 year ago')
+  assert.equal(relativeTime(now - 340 * day, now), '11 months ago')
+  assert.equal(relativeTime(now - 14 * day, now), '2 weeks ago')
+  assert.equal(loadMoreLabel(8, 48), 'Show 8 more (40 left)')
+  assert.equal(loadMoreLabel(8, 11), 'Show 3 more')
+  assert.deepEqual(headline('notBack', 48), { lead: '48 people', serif: "don't follow you back." })
+  assert.deepEqual(headline('notBack', 1), { lead: '1 person', serif: "doesn't follow you back." })
+  const accs = [
+    { username: 'b', href: 'x', youFollowedAt: now - 500 * day },
+    { username: 'a', href: 'x' },
+    { username: 'c', href: 'x', youFollowedAt: now - 10 * day },
+  ]
+  assert.deepEqual(applySort(accs, 'notBack', 'oldest').map((a) => a.username), ['b', 'c', 'a'])
+  assert.deepEqual(applySort(accs, 'notBack', 'newest').map((a) => a.username), ['c', 'b', 'a'])
+  assert.deepEqual(applySort(accs, 'notBack', 'za').map((a) => a.username), ['c', 'b', 'a'])
+  assert.deepEqual(applyFilter(accs, 'notBack', 'overAYear', now).map((a) => a.username), ['b'])
+  assert.deepEqual(applySearch(accs, ' @B ').map((a) => a.username), ['b'])
+  assert.equal(rowMeta(accs[1], 'notBack', now), 'You followed')
+  assert.equal(rowMeta({ username: 'm', href: 'x', followedYouAt: Date.UTC(2019, 5, 1), youFollowedAt: Date.UTC(2018, 5, 1) }, 'mutuals', now), 'Mutual · since 2019')
+  assert.equal(tabDate({ username: 'm', href: 'x', followedYouAt: 5, youFollowedAt: 9 }, 'mutuals'), 9)
+  assert.equal(toCsv([{ username: 'a,b', href: 'h', youFollowedAt: Date.UTC(2020, 0, 2) }], 'notBack'), 'username,profile_url,date\r\n"a,b",h,2020-01-02\r\n')
+})
+
+console.log(failed ? `\n${failed} FAILED` : '\nAll passed')
+process.exit(failed ? 1 : 0)
