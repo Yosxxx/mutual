@@ -1,5 +1,4 @@
 import { ArrowUpRight } from 'lucide-react'
-import { motion, useReducedMotion } from 'motion/react'
 import type { Ref } from 'react'
 import { Skeleton } from './Skeleton'
 import { Avatar } from './Avatar'
@@ -23,15 +22,10 @@ export const profileUrl = (username: string) => `https://www.instagram.com/${use
 
 /** One account. The whole row is a single link to the Instagram profile (new tab). */
 export function ResultRow({ index, username, meta, query, ref }: ResultRowProps) {
-  const reduce = useReducedMotion()
   const number = String(index + 1).padStart(2, '0')
 
   return (
-    <motion.div
-      initial={reduce ? false : { opacity: 0, y: 6 }}
-      animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: 0.25, ease: [0.2, 0.8, 0.2, 1], delay: reduce ? 0 : Math.min(index % 8, 7) * 0.03 }}
-    >
+    <div>
       <a
         ref={ref}
         href={profileUrl(username)}
@@ -55,7 +49,7 @@ export function ResultRow({ index, username, meta, query, ref }: ResultRowProps)
           <ArrowUpRight className="size-3.5 transition-[transform] duration-150 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
         </span>
       </a>
-    </motion.div>
+    </div>
   )
 }
 

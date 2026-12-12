@@ -1,4 +1,3 @@
-import { motion, useReducedMotion } from 'motion/react'
 import { createContext, useContext, useId, type KeyboardEvent, type ReactNode } from 'react'
 import { cn, formatCount } from '@/lib/utils'
 
@@ -80,7 +79,6 @@ interface TabProps {
 
 export function Tab({ value, label, count }: TabProps) {
   const ctx = useTabs()
-  const reduce = useReducedMotion()
   const active = ctx.value === value
 
   return (
@@ -94,27 +92,28 @@ export function Tab({ value, label, count }: TabProps) {
       data-value={value}
       onClick={() => ctx.onValueChange(value)}
       className={cn(
-        'group relative inline-flex h-12 shrink-0 cursor-pointer items-center gap-2 whitespace-nowrap rounded-sm text-[15px] transition-[color] duration-150',
-        active ? 'font-medium text-foreground' : 'text-muted-foreground hover:text-foreground',
+        'group relative inline-flex h-12 shrink-0 cursor-pointer items-center gap-2 whitespace-nowrap text-[15px] transition-[color] duration-150 focus-visible:outline-offset-[-2px]',
+        active ? 'text-foreground' : 'text-muted-foreground hover:text-foreground',
       )}
     >
-      {label}
+      {/* A hidden medium-weight copy reserves the width, so the active weight change never shifts the other tabs. */}
+      <span className="inline-grid">
+        <span className={cn('col-start-1 row-start-1', active && 'font-medium')}>{label}</span>
+        <span aria-hidden className="invisible col-start-1 row-start-1 font-medium">
+          {label}
+        </span>
+      </span>
       {count !== undefined && (
         <span className={cn('font-mono text-xs', active ? 'text-brand' : 'text-subtle-foreground')}>{formatCount(count)}</span>
       )}
-      {active ? (
-        <motion.span
-          layoutId={`${ctx.baseId}-underline`}
-          transition={reduce ? { duration: 0 } : { type: 'spring', stiffness: 500, damping: 40 }}
-          className="absolute inset-x-0 -bottom-px h-[1.5px] bg-foreground"
-          aria-hidden
-        />
-      ) : (
-        <span
-          aria-hidden
-          className="absolute inset-x-0 -bottom-px h-[1.5px] bg-border opacity-0 transition-[opacity] duration-150 group-hover:opacity-100"
-        />
-      )}
+      {/* The underline sits on the toolbar's divider line (no extra height); no slide between tabs. */}
+      <span
+        aria-hidden
+        className={cn(
+          'absolute inset-x-0 -bottom-px h-[1.5px] transition-[opacity] duration-150',
+          active ? 'bg-foreground' : 'bg-border opacity-0 group-hover:opacity-100',
+        )}
+      />
     </button>
   )
 }
