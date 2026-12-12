@@ -27,12 +27,13 @@ npm run sample       # regenerate sample/mutual-sample-export.zip
 
 ## Design rules
 
-- The Figma design is the source of truth (the Starter plan's MCP call limit runs out fast, so prefer `design/*.png` and `SPEC.md`).
+- The Figma design is the source of truth. Its file link is kept out of the repo (ask the user if you need it); the Starter plan's MCP call limit runs out fast, so prefer `design/*.png` and `SPEC.md`.
 - Colours, radii and fonts come only from the tokens in `src/index.css` (shadcn names: `bg-background`, `text-muted-foreground`, `text-brand`, `border-border`…). No hex in components. Light and dark mode both have to work.
 - Fonts: Geist (UI), Instrument Serif italic (only the big headline lines), Geist Mono (counts, row numbers, file tree).
 - Hairline borders, pill buttons, shadows only on menus and toasts. No `transition-all`; animate transform/opacity/colors. Every control keeps a visible `:focus-visible` ring. Respect `prefers-reduced-motion`.
 - Things the user has asked for and settled: no animation when switching Results tabs; tab widths don't change when active; row dividers are straight, inset, and fade around the hovered row; the number and View have equal padding; sort/search are borderless pills; 10 rows per page with Show all; the toolbar and filters stay pinned while scrolling (from 640px); Docs puts the export-page button after step 5; the Upload page has a "try sample data" link; filters are defined with their test in `FILTERS` in query.ts (age buckets for Don't follow back/Fans; first/fast-back/long-time for Mutuals), and chips with 0 matches or matching everyone are hidden; the Home quote and its flipping words live in the `QUOTE` constant in `src/pages/Home.tsx`; no background image on Home.
 - Display counts with `formatCompact` (full below 10,000, then 12.3K / 2.5M; the stats row uses `formatShort` on phones) and keep the exact `formatCount` value in a `title` or sr-only text; running text like "Showing 10 of 1,284" stays exact.
+- The favicon (`public/favicon.svg`) is the dark version of the logo: the Logo's two rings in `#f3f2ee` on a `#0e0e0d` rounded square (hex is fine there; it can't read CSS tokens).
 - Global CSS that should be overridable goes in `@layer base` (unlayered rules beat Tailwind utilities); component rules like `.result-row` go in `@layer components`.
 - When the user asks "what's the best design for X", answer with a recommendation and ask before changing code.
 
@@ -41,6 +42,13 @@ npm run sample       # regenerate sample/mutual-sample-export.zip
 - Check UI changes in the browser at desktop and 375px, in light and dark mode, before reporting them done.
 - When the Claude window isn't on screen, the browser pane doesn't run `requestAnimationFrame`, so GSAP/Motion animations and CSS transitions freeze there. That's the pane, not a bug: drive GSAP by hand (`gsap.ticker.tick()` from `/node_modules/.vite/deps/gsap.js`) and fire scroll events manually, or ask the user to look.
 - New files created while the dev server runs sometimes leave a stale Tailwind stylesheet in the page; restart the dev server if a class seems missing.
+
+## Security and privacy
+
+- Nothing may leave the browser: no fetch/XHR to other hosts, no analytics, no external fonts or CDNs (fonts come from @fontsource). External links use `target="_blank" rel="noopener noreferrer"`.
+- Never commit a real Instagram export or anything from one (real usernames are personal data). `.gitignore` ignores `*.zip` except `sample/` and `fixtures/`, which are made-up; test data must stay fake.
+- No secrets in the repo (`.env*`, keys and credentials are ignored). Before pushing, `npm audit` should report 0 vulnerabilities.
+- Don't render user-supplied strings as HTML (`dangerouslySetInnerHTML`, `innerHTML`); usernames go through React text and `Highlight`.
 
 ## Workflow and git
 

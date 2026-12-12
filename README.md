@@ -75,6 +75,7 @@ scripts/               fixture, sample and test scripts
 fixtures/              test zips (valid, old format, HTML, missing files, corrupt, not a zip)
 sample/                sample export to try the app
 design/                reference screenshots from the Figma design
+public/favicon.svg     favicon: the logo's two rings, light on a dark rounded square
 SPEC.md                the build spec the app was made from
 ```
 
@@ -85,5 +86,7 @@ Vite, React 19, TypeScript, Tailwind CSS v4, react-router, Motion (Framer Motion
 ## Privacy
 
 Everything happens on your device. The analysis is kept in `sessionStorage` so a refresh of the results page keeps working, and it's cleared when you close the tab. The only network requests are the app's own files; "View" links open Instagram profiles in a new tab.
+
+If you test with your own export, you can keep the .zip in this folder: `.gitignore` ignores every `*.zip` except the made-up ones in `sample/` and `fixtures/`, plus `.env` files and keys.
 
 mutual. isn't affiliated with Instagram or Meta.

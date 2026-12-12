@@ -26,3 +26,20 @@ dist-ssr
 # Local tool state
 .claude/
 .hallmark/
+
+# Secrets and keys
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+credentials*.json
+
+# Real Instagram exports contain personal data: never commit them.
+# (sample/ and fixtures/ zips are made-up and stay tracked)
+*.zip
+!sample/*.zip
+!fixtures/*.zip
+instagram-*/
+exports/
