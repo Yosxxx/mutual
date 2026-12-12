@@ -302,3 +302,11 @@ body::-webkit-scrollbar {
     height: 0;
   }
 }
+
+/* Result rows: hide the divider below a hovered/focused row and the one above it (the previous row's), so the rounded fill stands alone. */
+@layer components {
+  .result-row:is(:hover, :focus-visible)::after,
+  div:has(+ div > .result-row:is(:hover, :focus-visible)) > .result-row::after {
+    opacity: 0;
+  }
+}
