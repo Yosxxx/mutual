@@ -1,6 +1,6 @@
 import gsap from 'gsap'
 import { useEffect, useRef, useState } from 'react'
-import { cn, formatCount } from '@/lib/utils'
+import { cn, formatCompact, formatCount } from '@/lib/utils'
 import { Skeleton } from './Skeleton'
 
 const prefersReducedMotion = () =>
@@ -46,8 +46,8 @@ export function Stat({ value, label, divider = false, className }: StatProps) {
       <span className="sr-only">
         {formatCount(value)} {label}
       </span>
-      <span aria-hidden className="text-[clamp(32px,5vw,44px)] font-medium leading-[1.1] tracking-[-0.04em] tabular-nums">
-        {formatCount(reduced ? value : display)}
+      <span aria-hidden title={formatCount(value)} className="text-[clamp(32px,5vw,44px)] font-medium leading-[1.1] tracking-[-0.04em] tabular-nums">
+        {formatCompact(reduced ? value : display)}
       </span>
       <span aria-hidden className="text-[13px] text-muted-foreground">
         {label}

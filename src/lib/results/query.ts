@@ -1,5 +1,5 @@
 import type { Account, Analysis, FilterKey, SortKey, TabKey } from '../types.ts'
-import { formatCount } from '../utils.ts'
+import { formatCompact } from '../utils.ts'
 
 export const PAGE_SIZE = 10
 
@@ -140,7 +140,7 @@ export function rowMeta(acc: Account, tab: TabKey, now: number = Date.now()): st
 
 export function headline(tab: TabKey, count: number): { lead: string; serif: string } {
   const one = count === 1
-  const lead = `${formatCount(count)} ${one ? 'person' : 'people'}`
+  const lead = `${formatCompact(count)} ${one ? 'person' : 'people'}`
   const serif =
     tab === 'notBack'
       ? one

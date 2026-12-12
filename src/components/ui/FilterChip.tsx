@@ -1,4 +1,4 @@
-import { cn, formatCount } from '@/lib/utils'
+import { cn, formatCompact, formatCount } from '@/lib/utils'
 
 interface FilterChipProps {
   label: string
@@ -22,8 +22,11 @@ export function FilterChip({ label, count, selected, onClick }: FilterChipProps)
       )}
     >
       {label}
-      <span className={cn('font-mono text-xs font-normal', selected ? 'text-primary-foreground/70' : 'text-subtle-foreground')}>
-        {formatCount(count)}
+      <span
+        title={formatCount(count)}
+        className={cn('font-mono text-xs font-normal', selected ? 'text-primary-foreground/70' : 'text-subtle-foreground')}
+      >
+        {formatCompact(count)}
       </span>
     </button>
   )

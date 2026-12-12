@@ -1,5 +1,5 @@
 import { createContext, useContext, useId, type KeyboardEvent, type ReactNode } from 'react'
-import { cn, formatCount } from '@/lib/utils'
+import { cn, formatCompact, formatCount } from '@/lib/utils'
 
 interface TabsContextValue {
   value: string
@@ -104,7 +104,9 @@ export function Tab({ value, label, count }: TabProps) {
         </span>
       </span>
       {count !== undefined && (
-        <span className={cn('font-mono text-xs', active ? 'text-brand' : 'text-subtle-foreground')}>{formatCount(count)}</span>
+        <span title={formatCount(count)} className={cn('font-mono text-xs', active ? 'text-brand' : 'text-subtle-foreground')}>
+          {formatCompact(count)}
+        </span>
       )}
       {/* The underline sits on the toolbar's divider line (no extra height); no slide between tabs. */}
       <span
