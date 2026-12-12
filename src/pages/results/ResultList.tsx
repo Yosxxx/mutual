@@ -13,7 +13,7 @@ interface ResultListProps {
   onCount: (count: number) => void
 }
 
-/** Visible rows + LoadMore. Focus moves to the first new row after "Show more". */
+/** Visible rows + LoadMore. Focus moves to the first new row after "Show more" or "Show all". */
 export function ResultList({ list, tab, q, count, onCount }: ResultListProps) {
   const rows = useRef<Array<HTMLAnchorElement | null>>([])
   const focusIndex = useRef<number | null>(null)
@@ -31,6 +31,11 @@ export function ResultList({ list, tab, q, count, onCount }: ResultListProps) {
     onCount(count + PAGE_SIZE)
   }
 
+  const all = () => {
+    focusIndex.current = count
+    onCount(list.length)
+  }
+
   return (
     <div>
       {visible.map((acc, i) => (
@@ -45,7 +50,7 @@ export function ResultList({ list, tab, q, count, onCount }: ResultListProps) {
           query={q}
         />
       ))}
-      <LoadMore shown={visible.length} total={list.length} onMore={more} />
+      <LoadMore shown={visible.length} total={list.length} onMore={more} onAll={all} />
     </div>
   )
 }

@@ -1,7 +1,7 @@
 import type { Account, Analysis, FilterKey, SortKey, TabKey } from '../types.ts'
 import { formatCount } from '../utils.ts'
 
-export const PAGE_SIZE = 8
+export const PAGE_SIZE = 10
 
 export const TAB_LABELS: Record<TabKey, string> = {
   notBack: "Don't follow back",
@@ -147,10 +147,10 @@ export function headline(tab: TabKey, count: number): { lead: string; serif: str
   return { lead, serif }
 }
 
-/** `shown` rows visible out of `total`: "Show 8 more (976 left)" or "Show 3 more". */
+/** `shown` rows visible out of `total`: "Show 10 more", or "Show 3 more" near the end. */
 export function loadMoreLabel(shown: number, total: number): string {
   const left = Math.max(0, total - shown)
-  return left <= PAGE_SIZE ? `Show ${left} more` : `Show ${PAGE_SIZE} more (${formatCount(left)} left)`
+  return `Show ${Math.min(PAGE_SIZE, left)} more`
 }
 
 function isoDate(ms: number): string {
