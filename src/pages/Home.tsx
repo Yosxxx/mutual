@@ -17,7 +17,7 @@ const QUOTE = {
     "Behind every follow, someone's watching. Some are real. Most are not. Every profile is loyal, fake, a ghost, or a watcher.",
 }
 
-const LINE = 'text-[clamp(2rem,5vw+0.5rem,3.5rem)] leading-[1.08] tracking-[-0.04em] text-balance'
+const LINE = 'block text-[clamp(2rem,4.4vw,4rem)] leading-[1.06] tracking-[-0.045em] max-md:text-balance'
 
 export default function Home() {
   const reduce = useReducedMotion()
@@ -26,40 +26,44 @@ export default function Home() {
     document.title = 'mutual.'
   }, [])
 
-  const reveal = (i: number) =>
+  // Staggered entrance: lines 0-2 are 0.12s apart; the description and buttons follow line 2 by 0.15s.
+  const reveal = (delay: number) =>
     reduce
       ? {}
       : {
-          initial: { opacity: 0, y: 8 },
+          initial: { opacity: 0, y: 12 },
           animate: { opacity: 1, y: 0 },
-          transition: { duration: 0.35, delay: i * 0.08, ease: [0.22, 1, 0.36, 1] as const },
+          transition: { duration: 0.5, delay, ease: [0.22, 1, 0.36, 1] as const },
         }
+  const tail = 2 * 0.12 + 0.15
 
   return (
     <main
       id="main"
-      className="mx-auto flex w-full max-w-[1200px] flex-col items-center px-6 pb-24 pt-12 text-center sm:pt-16 lg:pt-20"
+      className="mx-auto flex min-h-[calc(100svh-5rem)] w-full max-w-[1320px] flex-col items-center justify-center px-6 pb-[8vh] text-center sm:min-h-[calc(100svh-6rem)]"
     >
-      <motion.h1
-        aria-label={QUOTE.srLabel}
-        className="font-sans font-medium text-foreground"
-        {...reveal(0)}
-      >
-        <span className={`${LINE} block text-foreground`}>{QUOTE.lines[0]}</span>
-        <span className={`${LINE} block text-muted-foreground`}>{QUOTE.lines[1]}</span>
-        <span className="mt-2 block text-balance font-serif text-[clamp(2.75rem,8vw+0.5rem,6rem)] font-normal italic leading-[1.2] tracking-[-0.02em]">
+      <h1 aria-label={QUOTE.srLabel} className="font-sans font-medium text-foreground">
+        <motion.span className={`${LINE} text-foreground`} {...reveal(0)}>
+          {QUOTE.lines[0]}
+        </motion.span>
+        <motion.span className={`${LINE} text-muted-foreground`} {...reveal(0.12)}>
+          {QUOTE.lines[1]}
+        </motion.span>
+        <motion.span
+          className="mt-3 block font-serif text-[clamp(2.75rem,7.6vw,7rem)] font-normal italic leading-[1.15] tracking-[-0.02em]"
+          {...reveal(0.24)}
+        >
           {QUOTE.lead}{' '}
           <TextFlip words={QUOTE.words} className="ml-[0.1em]" />
-        </span>
-      </motion.h1>
+        </motion.span>
+      </h1>
       <motion.p
-        className="mt-10 max-w-[600px] text-balance text-lg leading-8 text-muted-foreground sm:text-xl"
-        {...reveal(1)}
+        className="mt-10 max-w-[600px] text-balance text-base leading-7 text-muted-foreground sm:text-lg"
+        {...reveal(tail)}
       >
-        Upload your Instagram data export to see your mutuals, your fans, and everyone who never followed back. Nothing
-        ever leaves your device.
+        Find out who follows back. Your export never leaves your device.
       </motion.p>
-      <motion.div className="mt-12 flex flex-wrap items-center justify-center gap-4" {...reveal(2)}>
+      <motion.div className="mt-8 flex flex-wrap items-center justify-center gap-4" {...reveal(tail)}>
         <ButtonLink to="/upload" size="lg" trailingIcon={ArrowRight}>
           Upload your export
         </ButtonLink>
