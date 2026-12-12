@@ -26,7 +26,8 @@ interface Item {
 
 const normalize = (w: FlipWord): Item => (typeof w === 'string' ? { text: w } : w)
 
-const PILL = 'inline-flex items-baseline rounded-2xl border border-border bg-card px-[0.35em]'
+// overflow-hidden clips the rolling letters to the pill's rounded edge; py keeps descenders clear of it.
+const PILL = 'inline-flex items-baseline overflow-hidden rounded-2xl border border-border bg-card px-[0.35em] py-[0.06em]'
 
 /** A pill that cycles through words. Framer Motion owns the width, GSAP owns the characters. */
 export function TextFlip(props: TextFlipProps) {
