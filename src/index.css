@@ -263,3 +263,39 @@
 @utility font-feature-tnum {
   font-variant-numeric: tabular-nums;
 }
+
+/* Overlay scrollbar */
+html {
+  scrollbar-width: none;
+}
+html::-webkit-scrollbar {
+  display: none;
+}
+body {
+  scrollbar-width: none;
+}
+body::-webkit-scrollbar {
+  display: none;
+}
+/* Other scrollable elements: minimal native bars (html stays hidden) */
+:where(*:not(html, body)) {
+  scrollbar-width: thin;
+  scrollbar-color: color-mix(in oklab, var(--foreground) 22%, transparent) transparent;
+}
+:where(*:not(html, body))::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+  background: transparent;
+}
+:where(*:not(html, body))::-webkit-scrollbar-track {
+  background: transparent;
+}
+:where(*:not(html, body))::-webkit-scrollbar-thumb {
+  border-radius: 9999px;
+  background: color-mix(in oklab, var(--foreground) 22%, transparent);
+}
+:where(*:not(html, body))::-webkit-scrollbar-button {
+  display: none;
+  width: 0;
+  height: 0;
+}

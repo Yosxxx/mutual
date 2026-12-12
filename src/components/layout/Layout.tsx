@@ -3,6 +3,7 @@ import { Suspense } from 'react'
 import { Outlet } from 'react-router'
 import { ToastProvider } from '@/components/ui/Toast'
 import { Nav } from './Nav'
+import { OverlayScrollbar } from './OverlayScrollbar'
 
 function skipToMain(e: MouseEvent<HTMLAnchorElement>) {
   const main = document.querySelector<HTMLElement>('main')
@@ -25,6 +26,7 @@ export function Layout() {
         Skip to content
       </a>
       <Nav />
+      <OverlayScrollbar />
       <Suspense fallback={null}>
         <Outlet />
       </Suspense>
