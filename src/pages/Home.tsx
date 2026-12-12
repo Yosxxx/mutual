@@ -54,7 +54,10 @@ export default function Home() {
           {...reveal(0.24)}
         >
           {QUOTE.lead}{' '}
-          <TextFlip words={QUOTE.words} className="ml-[0.1em]" />
+          {/* Below 640px the pill gets its own centred line, so it doesn't jump between lines as the word width changes. */}
+          <span className="max-sm:mt-1 max-sm:flex max-sm:justify-center">
+            <TextFlip words={QUOTE.words} className="sm:ml-[0.1em]" />
+          </span>
         </motion.span>
       </h1>
       <motion.p
