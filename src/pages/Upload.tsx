@@ -1,13 +1,12 @@
 import { ArrowRight, Lock } from 'lucide-react'
 import { useCallback, useEffect, useRef, useState } from 'react'
-import { useNavigate, useSearchParams } from 'react-router'
+import { useNavigate } from 'react-router'
 import { Button } from '@/components/ui/Button'
 import { Dropzone } from '@/components/ui/Dropzone'
 import { ErrorCard, EXPORT_PAGE_URL } from '@/components/ui/ErrorCard'
 import { ProgressCard } from '@/components/ui/ProgressCard'
 import { useToast } from '@/components/ui/Toast'
 import { parseExport } from '@/lib/instagram/parse'
-import { makeSampleAnalysis } from '@/lib/instagram/sample'
 import { useAnalysis } from '@/lib/store'
 import { ParseError } from '@/lib/types'
 import type { ExportFileCheck, ParseProgress } from '@/lib/types'
@@ -43,11 +42,9 @@ export default function Upload() {
   const navigate = useNavigate()
   const toast = useToast()
   const { setAnalysis } = useAnalysis()
-  const [params] = useSearchParams()
   const [state, setState] = useState<UploadState>({ status: 'idle' })
   const mounted = useRef(true)
   const zoneRef = useRef<HTMLDivElement>(null)
-  const showSample = import.meta.env.DEV && params.get('sample') === '1'
 
   useEffect(() => {
     document.title = 'Upload · mutual.'
@@ -98,9 +95,13 @@ export default function Upload() {
     }
   }
 
-  const useSample = () => {
+  // Made-up accounts (same set as sample/mutual-sample-export.zip), loaded on demand so they stay out of the first bundle.
+  const trySample = async () => {
+    const { makeSampleAnalysis } = await import('@/lib/instagram/sample')
+    if (!mounted.current) return
     setAnalysis(makeSampleAnalysis())
     navigate('/results')
+    toast({ title: 'Sample data loaded', description: 'These are made-up accounts, not your followers.' })
   }
 
   const reading = state.status === 'reading'
@@ -131,7 +132,7 @@ export default function Upload() {
         )}
       </div>
 
-      {state.status !== 'error' && (
+      {state.status !== 'error' && !reading && (
         <p className="mt-10 text-[13px] text-muted-foreground">
           Don’t have it yet?{' '}
           <a
@@ -141,7 +142,15 @@ export default function Upload() {
             className="rounded-sm text-foreground underline underline-offset-2"
           >
             Request your export on Instagram ↗
-          </a>
+          </a>{' '}
+          or{' '}
+          <button
+            type="button"
+            onClick={() => void trySample()}
+            className="cursor-pointer rounded-sm text-foreground underline underline-offset-2"
+          >
+            try sample data
+          </button>
         </p>
       )}
 
@@ -162,14 +171,6 @@ export default function Upload() {
           Processed on this device. Nothing is uploaded.
         </p>
       </div>
-
-      {showSample && (
-        <div className="mt-8">
-          <Button variant="ghost" size="sm" onClick={useSample}>
-            Use sample data
-          </Button>
-        </div>
-      )}
 
       <p role="status" aria-live="polite" className="sr-only">
         {announcement(state)}

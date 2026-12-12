@@ -10,7 +10,9 @@ The export is read in your browser with JSZip. Nothing is uploaded, there's no b
 
 ## Try it without an export
 
-Use the sample in [`sample/mutual-sample-export.zip`](sample/mutual-sample-export.zip): a made-up export with 1,284 followers and 1,032 following (984 mutuals, 300 fans, 48 who don't follow back). Start the app, go to **Upload** and drop it in.
+On the Upload page, click **try sample data** to see the results with made-up accounts: 1,284 followers and 1,032 following (984 mutuals, 300 fans, 48 who don't follow back).
+
+To try the whole upload flow instead, drop [`sample/mutual-sample-export.zip`](sample/mutual-sample-export.zip) on the Upload page. It's the same accounts packaged as a real JSON export.
 
 ## Get your own export
 
@@ -55,8 +57,6 @@ npm run dev          # http://localhost:5173
 | `npm run test:parse` | Zip reader and query tests against `fixtures/` |
 | `npm run fixtures` | Regenerate the test zips in `fixtures/` |
 | `npm run sample` | Regenerate `sample/mutual-sample-export.zip` |
-
-In development, `/upload?sample=1` shows a **Use sample data** button that skips the upload.
 
 ## Project layout
 
