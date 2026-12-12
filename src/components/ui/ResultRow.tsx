@@ -16,7 +16,10 @@ interface ResultRowProps {
   ref?: Ref<HTMLAnchorElement>
 }
 
-const rowLayout = 'flex min-h-20 items-center gap-3 border-b border-border px-0 sm:gap-4'
+// Rows reach 12px (16px from sm) past the column on both sides so the hover fill has even padding around the number and View,
+// while the text and the divider (drawn inset by the same amount) stay aligned with the toolbar above.
+const rowLayout =
+  'relative -mx-3 flex min-h-20 items-center gap-3 px-3 after:absolute after:inset-x-3 after:bottom-0 after:h-px after:bg-border sm:-mx-4 sm:gap-4 sm:px-4 sm:after:inset-x-4'
 
 export const profileUrl = (username: string) => `https://www.instagram.com/${username}/`
 
@@ -32,9 +35,9 @@ export function ResultRow({ index, username, meta, query, ref }: ResultRowProps)
         target="_blank"
         rel="noopener noreferrer"
         aria-label={`${username}, ${meta}. View on Instagram, opens in a new tab`}
-        className={`${rowLayout} group transition-[background-color] duration-150 hover:bg-card focus-visible:outline-offset-[-2px]`}
+        className={`${rowLayout} group rounded-lg transition-[background-color] duration-150 hover:bg-card focus-visible:outline-offset-[-2px]`}
       >
-        <span aria-hidden className="w-6 shrink-0 pl-0 font-mono text-xs text-subtle-foreground sm:w-7">
+        <span aria-hidden className="w-6 shrink-0 font-mono text-xs text-subtle-foreground sm:w-7">
           {number}
         </span>
         <Avatar username={username} />
@@ -44,7 +47,7 @@ export function ResultRow({ index, username, meta, query, ref }: ResultRowProps)
           </span>
           <span className="truncate text-[13px] text-muted-foreground">{meta}</span>
         </span>
-        <span aria-hidden className="inline-flex shrink-0 items-center gap-1 pr-2 text-sm font-medium text-foreground">
+        <span aria-hidden className="inline-flex shrink-0 items-center gap-1 text-sm font-medium text-foreground">
           View
           <ArrowUpRight className="size-3.5 transition-[transform] duration-150 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
         </span>
