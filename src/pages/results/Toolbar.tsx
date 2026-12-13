@@ -21,7 +21,7 @@ interface ToolbarProps {
 /** Must be rendered inside <Tabs>. Tabs left, tools right; wraps below 900px. */
 export function Toolbar({ counts, sort, onSort, q, onQ, onExport, exportDisabled }: ToolbarProps) {
   return (
-    <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-3 sm:mt-16 min-[900px]:flex-nowrap min-[900px]:border-b min-[900px]:border-border">
+    <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-3 min-[900px]:flex-nowrap min-[900px]:border-b min-[900px]:border-border">
       <div className="w-full max-[899px]:border-b max-[899px]:border-border min-[900px]:w-auto min-[900px]:shrink-0">
         <TabList
           aria-label="Result lists"
