@@ -67,12 +67,12 @@ export default function Home() {
       >
         Find out who follows back. Your export never leaves your device.
       </motion.p>
-      <motion.div className="mt-8 flex flex-wrap items-center justify-center gap-4" {...reveal(tail)}>
-        <ButtonLink to="/upload" size="lg" trailingIcon={ArrowRight}>
-          Upload your export
-        </ButtonLink>
+      <motion.div className="mt-8 flex flex-wrap-reverse items-center justify-center gap-4" {...reveal(tail)}>
         <ButtonLink to="/docs" variant="ghost" size="lg" trailingIcon={ArrowRight}>
           How to get your export
+        </ButtonLink>
+        <ButtonLink to="/upload" size="lg" trailingIcon={ArrowRight}>
+          Upload your export
         </ButtonLink>
       </motion.div>
     </main>

@@ -63,16 +63,16 @@ export function ErrorCard({ kind, files = [], onRetry, onTryAgain }: ErrorCardPr
           ))}
         </ul>
       )}
-      <div className="mt-6 flex flex-wrap items-center gap-3">
-        {kind === 'unreadable' && onTryAgain && <Button onClick={onTryAgain}>Try again</Button>}
-        <Button variant="outline" onClick={onRetry}>
-          Choose another file
-        </Button>
+      <div className="mt-6 flex flex-wrap-reverse items-center justify-end gap-3">
         {kind !== 'unreadable' && (
           <ButtonAnchor variant="ghost" href={EXPORT_PAGE_URL}>
             Open Instagram’s export page
           </ButtonAnchor>
         )}
+        <Button variant="outline" onClick={onRetry}>
+          Choose another file
+        </Button>
+        {kind === 'unreadable' && onTryAgain && <Button onClick={onTryAgain}>Try again</Button>}
       </div>
     </div>
   )

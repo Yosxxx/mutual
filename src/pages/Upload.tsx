@@ -154,9 +154,14 @@ export default function Upload() {
         </p>
       )}
 
-      <div className="mt-10 flex flex-wrap items-center gap-x-6 gap-y-4">
+      <div className="mt-10 flex flex-wrap-reverse items-center justify-between gap-x-6 gap-y-4">
+        <p className="flex items-center gap-2 text-[13px] text-muted-foreground">
+          <Lock aria-hidden className="size-3.5 shrink-0" />
+          Processed on this device. Nothing is uploaded.
+        </p>
         <Button
           size="lg"
+          className="ml-auto"
           trailingIcon={reading ? undefined : ArrowRight}
           disabled={state.status !== 'selected' && !reading}
           aria-disabled={reading || undefined}
@@ -166,10 +171,6 @@ export default function Upload() {
         >
           {reading ? 'Analyzing…' : 'Analyze'}
         </Button>
-        <p className="flex items-center gap-2 text-[13px] text-muted-foreground">
-          <Lock aria-hidden className="size-3.5 shrink-0" />
-          Processed on this device. Nothing is uploaded.
-        </p>
       </div>
 
       <p role="status" aria-live="polite" className="sr-only">
