@@ -167,7 +167,7 @@ export function SortMenu({ value, onChange, className }: SortMenuProps) {
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, transition: { duration: 0.1 } }}
             transition={{ duration: 0.15, ease: [0.2, 0.8, 0.2, 1] }}
-            className="absolute right-0 top-full z-40 mt-1.5 w-52 rounded-xl border border-border bg-popover p-1.5 text-popover-foreground shadow-floating"
+            className="absolute left-0 top-full z-40 mt-1.5 w-52 min-[900px]:left-auto min-[900px]:right-0 rounded-xl border border-border bg-popover p-2 text-popover-foreground shadow-floating"
           >
             {SORT_OPTIONS.map((option, i) => (
               <MenuItem
