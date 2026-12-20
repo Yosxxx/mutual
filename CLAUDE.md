@@ -27,7 +27,7 @@ npm run sample       # regenerate sample/mutual-sample-export.zip
 
 ## Design rules
 
-- The Figma design is the source of truth. Its file link is kept out of the repo (ask the user if you need it); the Starter plan's MCP call limit runs out fast, so prefer `design/*.png` and `SPEC.md`.
+- The Figma design is the source of truth. Its file link is kept out of the repo (ask the user if you need it); the Starter plan's MCP call limit runs out fast, so prefer `design/*.png` and this file.
 - Colours, radii and fonts come only from the tokens in `src/index.css` (shadcn names: `bg-background`, `text-muted-foreground`, `text-brand`, `border-border`…). No hex in components. Light and dark mode both have to work.
 - Fonts: Geist (UI), Instrument Serif italic (only the big headline lines), Geist Mono (counts, row numbers, file tree).
 - Hairline borders, pill buttons, shadows only on menus and toasts. No `transition-all`; animate transform/opacity/colors. Every control keeps a visible `:focus-visible` ring. Respect `prefers-reduced-motion`.
@@ -36,6 +36,28 @@ npm run sample       # regenerate sample/mutual-sample-export.zip
 - The favicon (`public/favicon.svg`) is the dark version of the logo: the Logo's two rings in `#f3f2ee` on a `#0e0e0d` rounded square (hex is fine there; it can't read CSS tokens).
 - Global CSS that should be overridable goes in `@layer base` (unlayered rules beat Tailwind utilities); component rules like `.result-row` go in `@layer components`.
 - When the user asks "what's the best design for X", answer with a recommendation and ask before changing code.
+
+## Product behaviour
+
+**Export format** (match by path suffix, case-insensitive; the zip may have a top-level folder; older exports omit `connections/`; HTML exports end in `.html` and are rejected):
+- `followers_and_following/followers_N.json`: array of `{ title, string_list_data: [{ href, value, timestamp }] }`. Username = `value` (fallback: last path segment of `href`, then `title`). Timestamps are seconds.
+- `following.json`: `{ relationships_following: [...] }`. Newer exports put the username in `title` and omit `value`. Usernames are compared lowercase.
+- mutuals = in both; fans = follower you don't follow; don't follow back = you follow, they don't follow you. Timestamps are merged onto one `Account`; a mutual's date is the later of the two follows.
+
+**Results tabs:** Don't follow back (default; headline "N people / don't follow you back."), Fans ("you don't follow back."), Mutuals ("follow you back."). Singular forms: "1 person / doesn't follow you back." Row meta: "You followed · 3 years ago", "Followed you · 2 months ago", "Mutual · since 2019"; a missing timestamp drops the date. Default sort is oldest first; sorts are Oldest, Newest, A to Z, Z to A. Tab, filter, sort and search live in the URL query; changing tab resets filter and page, changing filter/sort/search resets the page. Stats row: Followers, Following, Mutuals, Fans (GSAP count-up on first show, static under reduced motion). "Export CSV" downloads the current tab's filtered, sorted list as `mutual-<tab>-YYYY-MM-DD.csv` (`username,profile_url,date`) and shows a toast. `/results` with no analysis prompts the user to upload. "View" opens `https://www.instagram.com/<username>/` in a new tab.
+
+**Components worth knowing:**
+- Avatars are initials only (exports contain no photos): split the username on `.`/`_`, take the first letters of the first two parts, else the first two letters, uppercase.
+- Search filters as you type, highlights matches with `<mark>` (`Highlight`), clears with the ✕ or Esc. Empty tab = "all clear" state; a search with no hits = "no matches" state with a Clear search button.
+- Sort menu: arrow keys move, Enter selects, Esc and outside click close, focus returns to the trigger.
+- Tabs follow the ARIA tablist pattern (arrow keys). Skeletons pulse 1→0.5→1 over 1.2s (static under reduced motion) and only show if computing takes a noticeable time.
+- Dropzone: dashed box, keyboard-operable, accepts `.zip` only (wrong type shows an inline error). While reading it becomes a progress card (real progress, step line); unusable exports become an error card (`missing-files`, `html`, `unreadable`) with a destructive edge, never a red fill, and a link to Instagram's export page.
+- Toasts: bottom right, slide up and fade in over 200ms, stay 4s, pause on hover, `role="status"`.
+- The Nav has Docs, Upload (also active on `/results`), a disabled "Search by username" with a "Soon" badge, and the theme toggle.
+
+**Layout widths:** nav up to ~1200px; Results ~870px; Upload ~640px; Docs two columns (280px sticky summary + ~720px). At 1920 the gutters grow, the content doesn't. Everything works down to 375px.
+
+**Code quality:** TypeScript strict, no `any`; accessible names on every control; semantic landmarks; named exports for components.
 
 ## Checking changes
 

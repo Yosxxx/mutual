@@ -76,7 +76,6 @@ fixtures/              test zips (valid, old format, HTML, missing files, corrup
 sample/                sample export to try the app
 design/                reference screenshots from the Figma design
 public/favicon.svg     favicon: the logo's two rings, light on a dark rounded square
-SPEC.md                the build spec the app was made from
 ```
 
 ## Stack
