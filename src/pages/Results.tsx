@@ -64,7 +64,7 @@ function ResultsView({ analysis }: { analysis: Analysis }) {
   const dq = useDeferredValue(q)
 
   useEffect(() => {
-    document.title = `${TAB_LABELS[tab]} · mutual.`
+    document.title = `${TAB_LABELS[tab]} · mutual`
   }, [tab])
 
   const tabList = useMemo(() => tabAccounts(analysis, tab), [analysis, tab])

@@ -1,4 +1,4 @@
-/* mutual. — design tokens (shadcn/ui + Tailwind CSS v4)
+/* mutual — design tokens (shadcn/ui + Tailwind CSS v4)
  * Mirrors the Figma file "Social Lens — Redesign" → Foundations page.
  * Layers: Primitives → Theme (Light :root / Dark .dark, shadcn names) → Scale.
  * Change the brand color in ONE place: --brand (and --ring / --not-back follow it).

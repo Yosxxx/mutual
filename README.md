@@ -1,6 +1,6 @@
-# mutual.
+# mutual
 
-See who doesn't follow you back on Instagram. Drop in your Instagram data export and mutual. sorts everyone into three lists:
+See who doesn't follow you back on Instagram. Drop in your Instagram data export and mutual sorts everyone into three lists:
 
 - **Don't follow back** — you follow them, they don't follow you
 - **Fans** — they follow you, you don't follow them
@@ -20,7 +20,7 @@ To try the whole upload flow instead, drop [`sample/mutual-sample-export.zip`](s
 2. Pick **Export to device**, **Followers and following**, **All time**, format **JSON** (HTML exports can't be read).
 3. Wait for the email (usually a few hours, up to 48), download the .zip and drop it on the Upload page. No need to unzip.
 
-mutual. only needs these two files from the zip:
+mutual only needs these two files from the zip:
 
 ```
 <export>.zip
@@ -89,4 +89,4 @@ Everything happens on your device. The analysis is kept in `sessionStorage` so a
 
 If you test with your own export, you can keep the .zip in this folder: `.gitignore` ignores every `*.zip` except the made-up ones in `sample/` and `fixtures/`, plus `.env` files and keys.
 
-mutual. isn't affiliated with Instagram or Meta.
+mutual isn't affiliated with Instagram or Meta.

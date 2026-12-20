@@ -24,7 +24,7 @@ const COPY: Record<ErrorKind, { title: string; description: string }> = {
   },
   html: {
     title: 'This export is in HTML, not JSON.',
-    description: 'mutual. can only read the JSON format. Request a new export and pick JSON as the format.',
+    description: 'mutual can only read the JSON format. Request a new export and pick JSON as the format.',
   },
   unreadable: {
     title: 'We couldn’t open this .zip.',

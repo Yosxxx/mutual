@@ -1,6 +1,6 @@
-# mutual.
+# mutual
 
-Client-only React app: the user drops their Instagram data export (.zip, JSON) and sees who doesn't follow back, fans and mutuals. Nothing leaves the browser. The name is always written "mutual." with the period.
+Client-only React app: the user drops their Instagram data export (.zip, JSON) and sees who doesn't follow back, fans and mutuals. Nothing leaves the browser. The name is always written "mutual", lowercase, without a period.
 
 ## Commands
 

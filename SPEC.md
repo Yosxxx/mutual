@@ -1,4 +1,4 @@
-# mutual. — build spec
+# mutual — build spec
 
 React app that shows who doesn't follow you back on Instagram. The user uploads the Instagram data export (.zip); it is read **in the browser only** (JSZip). Nothing is uploaded or sent anywhere. No backend, no analytics, no external requests except plain `<a>` links to instagram.com.
 
@@ -36,7 +36,7 @@ The Figma design is the source of truth. Screenshots are in `design/` (light mod
 
 ## Components (Figma notes, condensed)
 
-- **Logo** — two interlocking rings + wordmark "mutual." (with the period), one color (`currentColor`). Lockup in nav; mark alone at ≤24px. SVG inline.
+- **Logo** — two interlocking rings + wordmark "mutual", one color (`currentColor`). Lockup in nav; mark alone at ≤24px. SVG inline.
 - **Button** — variants primary · secondary · outline · ghost · destructive; sizes sm/md/lg; optional trailing icon. Hover: primary/secondary/destructive use their `-hover` token; outline/ghost get `bg-accent`. Disabled 40% opacity. Support `asChild`-like usage via a `ButtonLink` (router Link) and `ButtonAnchor` (external `<a>`), or a `buttonVariants()` cva export.
 - **Badge** — static label (not clickable). variants: brand, success (Mutual), warning (Fan), secondary (e.g. "Soon").
 - **Avatar** — initials only (Instagram exports contain no photos). Circle, `bg-muted`, 2 letters: split username on `.`/`_`, take first letters of first two parts, else first two letters. Uppercase.

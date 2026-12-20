@@ -24,7 +24,7 @@ export default function Home() {
   const reduce = useReducedMotion()
 
   useEffect(() => {
-    document.title = 'mutual.'
+    document.title = 'mutual'
   }, [])
 
   // Staggered entrance: lines 0-2 are 0.12s apart; the description and buttons follow line 2 by 0.15s.

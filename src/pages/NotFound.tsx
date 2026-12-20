@@ -4,7 +4,7 @@ import { ButtonLink } from '@/components/ui/Button'
 
 export default function NotFound() {
   useEffect(() => {
-    document.title = 'Not found · mutual.'
+    document.title = 'Not found · mutual'
   }, [])
 
   return (

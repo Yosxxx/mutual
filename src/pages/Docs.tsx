@@ -52,7 +52,7 @@ function Summary() {
 
 export default function Docs() {
   useEffect(() => {
-    document.title = 'Docs · mutual.'
+    document.title = 'Docs · mutual'
   }, [])
 
   return (

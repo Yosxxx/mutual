@@ -47,7 +47,7 @@ export default function Upload() {
   const zoneRef = useRef<HTMLDivElement>(null)
 
   useEffect(() => {
-    document.title = 'Upload · mutual.'
+    document.title = 'Upload · mutual'
   }, [])
 
   useEffect(() => {
