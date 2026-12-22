@@ -139,7 +139,7 @@ export function relativeTime(ms: number, now: number): string {
   if (days < 7) return plural(Math.floor(days), 'day')
   if (days < 30) return plural(Math.floor(days / 7), 'week')
   if (days < 365) return plural(Math.min(11, Math.max(1, Math.floor(days / 30.4375))), 'month')
-  return plural(Math.floor(days / 365.25), 'year')
+  return plural(Math.floor(days / 365), 'year')
 }
 
 export function rowMeta(acc: Account, tab: TabKey, now: number = Date.now()): string {
@@ -173,8 +173,10 @@ export function loadMoreLabel(shown: number, total: number): string {
   return `Show ${Math.min(PAGE_SIZE, left)} more`
 }
 
-function isoDate(ms: number): string {
-  return new Date(ms).toISOString().slice(0, 10)
+/** YYYY-MM-DD in the user's own time zone, so the export agrees with the dates on screen. */
+function localDateStamp(d: Date): string {
+  const p = (n: number) => String(n).padStart(2, '0')
+  return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}`
 }
 
 function csvCell(v: string): string {
@@ -185,19 +187,18 @@ export function toCsv(list: Account[], tab: TabKey): string {
   const lines = ['username,profile_url,date']
   for (const acc of list) {
     const d = tabDate(acc, tab)
-    lines.push([acc.username, acc.href, d === undefined ? '' : isoDate(d)].map(csvCell).join(','))
+    lines.push([acc.username, acc.href, d === undefined ? '' : localDateStamp(new Date(d))].map(csvCell).join(','))
   }
   return lines.join('\r\n') + '\r\n'
 }
 
-function localDateStamp(d: Date): string {
-  const p = (n: number) => String(n).padStart(2, '0')
-  return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}`
-}
+const CSV_NAMES: Record<TabKey, string> = { notBack: 'dont-follow-back', fans: 'fans', mutuals: 'mutuals' }
+
+export const csvFilename = (tab: TabKey, date: Date) => `mutual-${CSV_NAMES[tab]}-${localDateStamp(date)}.csv`
 
 /** Triggers a browser download and returns the file name. */
 export function downloadCsv(list: Account[], tab: TabKey): string {
-  const filename = `mutual-${tab}-${localDateStamp(new Date())}.csv`
+  const filename = csvFilename(tab, new Date())
   const blob = new Blob([toCsv(list, tab)], { type: 'text/csv;charset=utf-8' })
   const url = URL.createObjectURL(blob)
   const a = document.createElement('a')

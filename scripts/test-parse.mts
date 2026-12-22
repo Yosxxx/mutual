@@ -7,7 +7,7 @@ import { makeSampleAnalysis } from '../src/lib/instagram/sample.ts'
 import { ParseError } from '../src/lib/types.ts'
 import type { ExportFileCheck, ParseErrorKind, ParseProgress } from '../src/lib/types.ts'
 import {
-  applyFilter, applySearch, applySort, headline, loadMoreLabel, relativeTime, rowMeta, tabDate, toCsv,
+  applyFilter, applySearch, applySort, csvFilename, headline, loadMoreLabel, relativeTime, rowMeta, tabDate, toCsv,
 } from '../src/lib/results/query.ts'
 
 const dir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', 'fixtures')
@@ -88,6 +88,10 @@ await check('query helpers', () => {
   const day = 86_400_000
   assert.equal(relativeTime(now - 3 * 365.25 * day, now), '3 years ago')
   assert.equal(relativeTime(now - 400 * day, now), '1 year ago')
+  assert.equal(relativeTime(now - 365 * day, now), '1 year ago')
+  assert.equal(relativeTime(now - 729 * day, now), '1 year ago')
+  assert.equal(relativeTime(now - 730 * day, now), '2 years ago')
+  assert.equal(relativeTime(now - 1095.5 * day, now), '3 years ago') // agrees with the "Over 3 years ago" chip
   assert.equal(relativeTime(now - 340 * day, now), '11 months ago')
   assert.equal(relativeTime(now - 14 * day, now), '2 weeks ago')
   assert.equal(loadMoreLabel(10, 48), 'Show 10 more')
@@ -128,7 +132,11 @@ await check('query helpers', () => {
   assert.equal(rowMeta(accs[1], 'notBack', now), 'You followed')
   assert.equal(rowMeta({ username: 'm', href: 'x', followedYouAt: Date.UTC(2019, 5, 1), youFollowedAt: Date.UTC(2018, 5, 1) }, 'mutuals', now), 'Mutual · since 2019')
   assert.equal(tabDate({ username: 'm', href: 'x', followedYouAt: 5, youFollowedAt: 9 }, 'mutuals'), 9)
-  assert.equal(toCsv([{ username: 'a,b', href: 'h', youFollowedAt: Date.UTC(2020, 0, 2) }], 'notBack'), 'username,profile_url,date\r\n"a,b",h,2020-01-02\r\n')
+  assert.equal(toCsv([{ username: 'a,b', href: 'h', youFollowedAt: new Date(2020, 0, 2).getTime() }], 'notBack'), 'username,profile_url,date\r\n"a,b",h,2020-01-02\r\n')
+  // CSV dates are local: just after midnight and just before it both keep their own day.
+  for (const at of [new Date(2019, 0, 1, 0, 30), new Date(2019, 0, 1, 23, 30)])
+    assert.match(toCsv([{ username: 'a', href: 'h', youFollowedAt: at.getTime() }], 'notBack'), /2019-01-01/)
+  assert.equal(csvFilename('notBack', new Date(2026, 0, 5)), 'mutual-dont-follow-back-2026-01-05.csv')
 })
 
 console.log(failed ? `\n${failed} FAILED` : '\nAll passed')
