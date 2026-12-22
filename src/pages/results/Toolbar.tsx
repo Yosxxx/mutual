@@ -25,7 +25,7 @@ export function Toolbar({ counts, sort, onSort, q, onQ, searchRef, onExport, exp
       <div className="w-full max-[899px]:border-b max-[899px]:border-border min-[900px]:w-auto min-[900px]:shrink-0">
         <TabList
           aria-label="Result lists"
-          className="gap-5 max-sm:overflow-x-auto max-sm:pb-px max-sm:[scrollbar-width:none] sm:gap-8"
+          className="gap-4 max-sm:-mx-6 max-sm:overflow-x-auto max-sm:px-6 max-sm:pb-px max-sm:[scrollbar-width:none] sm:gap-8"
         >
           {TAB_ORDER.map((t) => (
             <Tab key={t} value={t} label={TAB_LABELS[t]} count={counts[t]} />
@@ -42,11 +42,11 @@ export function Toolbar({ counts, sort, onSort, q, onQ, searchRef, onExport, exp
         />
         <Button
           variant="ghost"
-          size="sm"
+          size="tool"
           leadingIcon={Download}
           onClick={onExport}
           disabled={exportDisabled}
-          className="h-9 shrink-0 rounded-full px-3 text-sm text-muted-foreground hover:text-foreground"
+          className="text-muted-foreground hover:text-foreground"
         >
           Export CSV
         </Button>

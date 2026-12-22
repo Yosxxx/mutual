@@ -4,6 +4,7 @@ import { useCallback, useEffect, useId, useRef, useState, type KeyboardEvent, ty
 import { SORT_LABELS, SORT_ORDER } from '@/lib/results/query'
 import type { SortKey } from '@/lib/types'
 import { cn } from '@/lib/utils'
+import { Button } from './Button'
 
 const SORT_OPTIONS = SORT_ORDER.map((value) => ({ value, label: SORT_LABELS[value] }))
 
@@ -19,23 +20,21 @@ interface SortTriggerProps {
 /** Ghost pill: "⇅ Oldest first" */
 export function SortTrigger({ valueLabel, open, menuId, onClick, onKeyDown, ref }: SortTriggerProps) {
   return (
-    <button
+    <Button
       ref={ref}
-      type="button"
+      variant="ghost"
+      size="tool"
+      leadingIcon={ArrowUpDown}
       aria-haspopup="menu"
       aria-expanded={open}
       aria-controls={open ? menuId : undefined}
       onClick={onClick}
       onKeyDown={onKeyDown}
       aria-label={`Sort: ${valueLabel}`}
-      className={cn(
-        'inline-flex h-9 cursor-pointer items-center gap-1.5 whitespace-nowrap rounded-full px-3 text-sm text-muted-foreground transition-[color,background-color] duration-150 hover:bg-accent hover:text-foreground',
-        open && 'bg-accent text-foreground',
-      )}
+      className={cn('[&_svg]:text-muted-foreground', open && 'bg-accent')}
     >
-      <ArrowUpDown aria-hidden className="size-3.5 shrink-0 text-muted-foreground" />
-      <span className="font-medium text-foreground">{valueLabel}</span>
-    </button>
+      {valueLabel}
+    </Button>
   )
 }
 
@@ -56,7 +55,7 @@ export function MenuItem({ selected, onSelect, children, ref }: MenuItemProps) {
       tabIndex={-1}
       onClick={onSelect}
       className={cn(
-        'flex h-9 w-full cursor-pointer items-center gap-2 rounded-md px-2.5 text-left text-[13px] text-foreground transition-[background-color] duration-100 hover:bg-accent focus-visible:bg-accent focus-visible:outline-offset-0',
+        'flex h-9 pointer-coarse:h-11 w-full cursor-pointer items-center gap-2 rounded-md px-2.5 text-left text-[13px] text-foreground transition-[background-color] duration-100 hover:bg-accent focus-visible:bg-accent focus-visible:outline-offset-0',
         selected ? 'font-medium' : 'font-normal',
       )}
     >

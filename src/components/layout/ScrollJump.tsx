@@ -36,7 +36,7 @@ export function ScrollJump() {
   const go = (top: number) => window.scrollTo({ top, behavior: reduceMotion() ? 'auto' : 'smooth' })
 
   const button =
-    'inline-flex size-10 cursor-pointer items-center justify-center rounded-full border border-border bg-card text-foreground transition-[opacity,background-color,border-color] duration-200 hover:border-input hover:bg-accent [&_svg]:size-4'
+    'inline-flex size-10 pointer-coarse:size-11 cursor-pointer items-center justify-center rounded-full border border-border bg-card text-foreground transition-[opacity,background-color,border-color] duration-200 hover:border-input hover:bg-accent [&_svg]:size-4'
 
   return (
     <div className="fixed bottom-6 right-6 z-40 flex flex-col gap-2">

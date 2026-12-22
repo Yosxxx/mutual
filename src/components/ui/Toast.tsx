@@ -94,7 +94,7 @@ function ToastCard({ item, onDismiss }: { item: ToastItem; onDismiss: () => void
         type="button"
         aria-label="Dismiss notification"
         onClick={onDismiss}
-        className="inline-flex size-7 shrink-0 cursor-pointer items-center justify-center rounded-full text-muted-foreground transition-[color,background-color] hover:bg-accent hover:text-foreground"
+        className="relative inline-flex size-7 shrink-0 pointer-coarse:after:absolute pointer-coarse:after:-inset-2 cursor-pointer items-center justify-center rounded-full text-muted-foreground transition-[color,background-color] hover:bg-accent hover:text-foreground"
       >
         <X aria-hidden className="size-3.5" />
       </button>

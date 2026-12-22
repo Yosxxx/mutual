@@ -9,7 +9,7 @@ interface SearchFieldProps {
   ref?: Ref<HTMLInputElement>
 }
 
-/** Filter-as-you-type field. Esc or the ✕ button clears it and keeps focus in the field. */
+/** Filter-as-you-type field. Esc or the ✕ button clears it and keeps focus in the field. 16px on touch, or iOS zooms in. */
 export function SearchField({
   value,
   onChange,
@@ -32,8 +32,8 @@ export function SearchField({
   }
 
   return (
-    <div className={cn('relative flex h-9 w-full items-center sm:w-[200px]', className)}>
-      <Search aria-hidden className="pointer-events-none absolute left-3 size-3.5 text-muted-foreground" />
+    <div className={cn('relative flex h-9 pointer-coarse:h-11 w-full items-center sm:w-[200px]', className)}>
+      <Search aria-hidden className="pointer-events-none absolute left-3 size-4 text-muted-foreground" />
       <input
         ref={inputRef}
         type="text"
@@ -45,14 +45,14 @@ export function SearchField({
         autoComplete="off"
         autoCapitalize="off"
         spellCheck={false}
-        className="h-9 w-full rounded-full bg-muted/70 pl-9 pr-8 text-sm text-foreground transition-[color,background-color,box-shadow] duration-150 placeholder:text-subtle-foreground hover:bg-muted focus-visible:bg-card focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+        className="h-full w-full rounded-full bg-muted/70 pl-9 pr-8 pointer-coarse:pr-11 text-sm pointer-coarse:text-base text-foreground transition-[color,background-color,box-shadow] duration-150 placeholder:text-subtle-foreground hover:bg-muted focus-visible:bg-card focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
       />
       {value && (
         <button
           type="button"
           aria-label="Clear search"
           onClick={clear}
-          className="absolute right-1.5 inline-flex size-6 cursor-pointer items-center justify-center rounded-full text-muted-foreground transition-[color,background-color] hover:bg-accent hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+          className="absolute right-1.5 inline-flex size-6 pointer-coarse:after:absolute pointer-coarse:after:-inset-2.5 cursor-pointer items-center justify-center rounded-full text-muted-foreground transition-[color,background-color] hover:bg-accent hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
         >
           <X aria-hidden className="size-3.5" />
         </button>

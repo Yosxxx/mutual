@@ -16,8 +16,9 @@ const buttonVariants = cva(
         destructive: 'bg-destructive text-destructive-foreground hover:bg-destructive-hover',
       },
       size: {
-        sm: 'h-8 px-3.5 text-[13px]',
-        md: 'h-10 px-5 text-sm',
+        sm: 'h-8 pointer-coarse:h-11 px-3.5 text-[13px]',
+        tool: 'h-9 pointer-coarse:h-11 px-3 text-sm', // the Results toolbar
+        md: 'h-10 pointer-coarse:h-11 px-5 text-sm',
         lg: 'h-12 px-6 text-[15px]',
       },
     },

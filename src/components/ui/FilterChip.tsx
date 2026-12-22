@@ -15,7 +15,7 @@ export function FilterChip({ label, count, selected, onClick }: FilterChipProps)
       aria-pressed={selected}
       onClick={onClick}
       className={cn(
-        'inline-flex h-9 cursor-pointer items-center gap-2 whitespace-nowrap rounded-full border px-4 text-[13px] font-medium transition-[color,background-color,border-color,opacity,transform] duration-150 ease-out-soft active:scale-[0.98]',
+        'inline-flex h-9 shrink-0 pointer-coarse:h-11 cursor-pointer items-center gap-2 whitespace-nowrap rounded-full border px-4 text-[13px] font-medium transition-[color,background-color,border-color,opacity,transform] duration-150 ease-out-soft active:scale-[0.98]',
         selected
           ? 'border-primary bg-primary text-primary-foreground'
           : 'border-border bg-transparent text-foreground hover:border-input hover:bg-accent',

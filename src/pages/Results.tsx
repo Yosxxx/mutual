@@ -65,10 +65,18 @@ function ResultsView({ analysis }: { analysis: Analysis }) {
   const toast = useToast()
   const dq = useDeferredValue(q)
   const searchRef = useRef<HTMLInputElement>(null)
+  const filtersRef = useRef<HTMLDivElement>(null)
 
   useEffect(() => {
     document.title = `${TAB_LABELS[tab]} · mutual`
   }, [tab])
+
+  // On phones the chips are one scrolling row: keep the active one in view.
+  useEffect(() => {
+    const row = filtersRef.current
+    const chip = row?.querySelector<HTMLElement>('[aria-pressed="true"]')
+    if (row && chip) row.scrollLeft = chip.offsetLeft - (row.clientWidth - chip.offsetWidth) / 2
+  }, [tab, filter])
 
   const tabList = useMemo(() => tabAccounts(analysis, tab), [analysis, tab])
   const filtered = useMemo(() => applyFilter(tabList, tab, filter), [tabList, tab, filter])
@@ -190,7 +198,12 @@ function ResultsView({ analysis }: { analysis: Analysis }) {
             exportDisabled={list.length === 0}
           />
           {filterCounts.length > 1 && (
-            <div role="group" aria-label="Filter" className="flex flex-wrap gap-2 pb-4 pt-5">
+            <div
+              ref={filtersRef}
+              role="group"
+              aria-label="Filter"
+              className="relative flex gap-2 pb-4 pt-5 max-sm:-mx-6 max-sm:overflow-x-auto max-sm:px-6 max-sm:[scrollbar-width:none] sm:flex-wrap"
+            >
               {filterCounts.map((f) => (
                 <FilterChip
                   key={f.key}

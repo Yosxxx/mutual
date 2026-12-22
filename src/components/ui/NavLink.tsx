@@ -11,7 +11,7 @@ interface NavLinkProps {
 }
 
 const base =
-  'relative inline-flex h-9 items-center rounded-sm px-1 text-sm underline-offset-[6px] transition-[color,text-decoration-color] decoration-1 hover:text-foreground hover:underline'
+  'relative inline-flex h-9 pointer-coarse:h-11 items-center rounded-sm px-1 text-sm underline-offset-[6px] transition-[color,text-decoration-color] decoration-1 hover:text-foreground hover:underline'
 
 /** Nav link: muted by default, foreground + medium + dot when active. */
 export function NavLink({ to, children, active, className }: NavLinkProps) {
@@ -29,7 +29,7 @@ export function NavLink({ to, children, active, className }: NavLinkProps) {
         return (
           <>
             {children}
-            {on && <span aria-hidden className="absolute -bottom-0.5 left-1/2 size-1 -translate-x-1/2 rounded-full bg-foreground" />}
+            {on && <span aria-hidden className="absolute -bottom-0.5 pointer-coarse:bottom-0.5 left-1/2 size-1 -translate-x-1/2 rounded-full bg-foreground" />}
           </>
         )
       }}
