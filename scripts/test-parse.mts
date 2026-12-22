@@ -105,6 +105,13 @@ await check('query helpers', () => {
   assert.deepEqual(applySort(accs, 'notBack', 'oldest').map((a) => a.username), ['b', 'c', 'a'])
   assert.deepEqual(applySort(accs, 'notBack', 'newest').map((a) => a.username), ['c', 'b', 'a'])
   assert.deepEqual(applySort(accs, 'notBack', 'za').map((a) => a.username), ['c', 'b', 'a'])
+  // A to Z ignores dots and underscores; equal or missing dates fall back to A to Z.
+  const names = ['c', '_b', 'a.z', 'ab'].map((username) => ({ username, href: 'x', youFollowedAt: now }))
+  assert.deepEqual(applySort(names, 'notBack', 'az').map((a) => a.username), ['ab', 'a.z', '_b', 'c'])
+  assert.deepEqual(applySort(names, 'notBack', 'za').map((a) => a.username), ['c', '_b', 'a.z', 'ab'])
+  assert.deepEqual(applySort(names, 'notBack', 'oldest').map((a) => a.username), ['ab', 'a.z', '_b', 'c'])
+  assert.deepEqual(applySort(names, 'notBack', 'newest').map((a) => a.username), ['ab', 'a.z', '_b', 'c'])
+  assert.deepEqual(applySort(names, 'fans', 'oldest').map((a) => a.username), ['ab', 'a.z', '_b', 'c'])
   assert.deepEqual(applyFilter(accs, 'notBack', 'y1to3', now).map((a) => a.username), ['b'])
   assert.deepEqual(applyFilter(accs, 'notBack', 'last6m', now).map((a) => a.username), ['c'])
   assert.deepEqual(applyFilter(accs, 'notBack', 'm6to12', now).map((a) => a.username), [])

@@ -97,18 +97,24 @@ export function applyFilter(
   return list.filter((acc) => def.test(acc, now))
 }
 
+// Names compare without dots and underscores; the plain name settles exact ties so the order is stable.
+const collator = new Intl.Collator('en', { ignorePunctuation: true })
+const byName = (a: Account, b: Account) =>
+  collator.compare(a.username, b.username) || (a.username < b.username ? -1 : a.username > b.username ? 1 : 0)
+
+/** Sorts a copy. Accounts with the same date, or none, fall back to A to Z. */
 export function applySort(list: Account[], tab: TabKey, sort: SortKey): Account[] {
   const out = [...list]
-  if (sort === 'az') return out.sort((a, b) => a.username.localeCompare(b.username))
-  if (sort === 'za') return out.sort((a, b) => b.username.localeCompare(a.username))
+  if (sort === 'az') return out.sort(byName)
+  if (sort === 'za') return out.sort((a, b) => byName(b, a))
   const dir = sort === 'oldest' ? 1 : -1
   return out.sort((a, b) => {
     const da = tabDate(a, tab)
     const db = tabDate(b, tab)
-    if (da === undefined && db === undefined) return 0
+    if (da === undefined && db === undefined) return byName(a, b)
     if (da === undefined) return 1
     if (db === undefined) return -1
-    return (da - db) * dir
+    return (da - db) * dir || byName(a, b)
   })
 }
 
