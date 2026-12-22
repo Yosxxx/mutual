@@ -33,17 +33,17 @@ mutual only needs these two files from the zip:
 ## Features
 
 - Upload with real progress, and clear errors for a non-zip file, an HTML export, missing follower files or a damaged zip
-- Per-list headline and stats (followers, following, mutuals, fans); big counts read 12.3K / 2.5M from 10,000 up (always short on phones), with the exact number on hover
+- A headline for each list, plus follower, following, mutual and fan totals. Counts read 12.3K / 2.5M from 10,000 up; the totals are always short on phones and show the exact number on hover
 - Filters per list. Don't follow back and Fans: last 6 months, 6–12 months, 1–3 years, over 3 years. Mutuals: who followed first, followed back within a week or took a while, mutual 5+ years, new this year. Filters that would change nothing are hidden
-- Sort (oldest, newest, A–Z, Z–A) and username search with highlighting; the tabs, tools and filters stay pinned while you scroll
+- Sort (oldest, newest, A–Z, Z–A) and username search with highlighting; the tabs, tools and filters stay pinned while you scroll (not on phones)
 - 10 rows at a time with **Show 10 more** and **Show all**; tab, sort, filter and search are kept in the URL
-- CSV export of the current list
-- Back-to-top and jump-to-bottom buttons on Results and Docs
+- CSV export of the current list, with your filter and search applied
+- Back-to-top and jump-to-bottom buttons on Results and Docs (on smaller screens, only while you scroll)
 - Light and dark mode, keyboard accessible, respects reduced motion, works down to 375px wide
 
 ## Run locally
 
-Requires Node 22 or newer (Node 26 for the test scripts, which run TypeScript directly).
+Requires Node 22.22 or newer (Node 26 for the test scripts, which run TypeScript directly).
 
 ```
 npm install
@@ -65,9 +65,9 @@ npm run dev          # http://localhost:5173
 ```
 src/
   pages/               Home, Docs, Upload, Results (+ results/ sections), NotFound
-  components/ui/       Button, Tabs, TextFlip, Dropzone, ResultRow, SortMenu, SearchField, LoadMore, Toast…
+  components/ui/       Button, PageTitle, Tabs, TextFlip, Dropzone, ResultRow, SortMenu, SearchField, LoadMore, Toast…
   components/layout/   Nav, Layout, OverlayScrollbar, ScrollJump
-  lib/instagram/       parse.ts (zip → accounts), analyze.ts (mutuals / fans / don't follow back), sample.ts
+  lib/instagram/       parse.ts (zip → accounts), analyze.ts (mutuals / fans / don't follow back), links.ts, sample.ts
   lib/results/         filters, sort, search, row text, CSV, URL state
   lib/                 types.ts, store.tsx (sessionStorage), theme.tsx, utils.ts
   index.css            design tokens (light and dark) for Tailwind v4
@@ -86,6 +86,6 @@ Vite, React 19, TypeScript, Tailwind CSS v4, react-router, Motion (Framer Motion
 
 Everything happens on your device. The analysis is kept in `sessionStorage` so a refresh of the results page keeps working, and it's cleared when you close the tab. The only network requests are the app's own files; "View" links open Instagram profiles in a new tab.
 
-If you test with your own export, you can keep the .zip in this folder: `.gitignore` ignores every `*.zip` except the made-up ones in `sample/` and `fixtures/`, plus `.env` files and keys.
+If you test with your own export, you can keep the .zip in this folder: `.gitignore` ignores every `*.zip` except the made-up ones in `sample/` and `fixtures/`. It also ignores `.env` files and keys.
 
 mutual isn't affiliated with Instagram or Meta.
