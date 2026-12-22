@@ -80,5 +80,5 @@ npm run sample       # regenerate sample/mutual-sample-export.zip
 - The user likes Claude to plan and review while Sonnet subagents write larger pieces of code; small fixes can be made directly.
 - Commit one feature or fix per commit, conventional style (`feat(scope):`, `fix(scope):`, `style(scope):`, `chore:`), and end messages with the Co-Authored-By line from the system prompt.
 - The repo-local author is `Yosxxx <Yosxxx@users.noreply.github.com>` (keeps the user's real email out of history).
-- The remote is `https://github.com/Yosxxx/mutual..git` — the repo name is `mutual.` with a period. The repo uses the **SHA-256** object format (GitHub created it that way); a SHA-1 clone or `git init` can't push to it.
+- The remote is `https://github.com/Yosxxx/mutual.git`. The repo uses the **SHA-256** object format (GitHub created it that way); a SHA-1 clone or `git init` can't push to it.
 - `gh` isn't installed; Git Credential Manager is signed in as Yosxxx.
