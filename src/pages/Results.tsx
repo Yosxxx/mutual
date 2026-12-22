@@ -1,4 +1,4 @@
-import { useDeferredValue, useEffect, useMemo, useRef, useState } from 'react'
+import { useDeferredValue, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import type { Analysis, TabKey } from '@/lib/types'
 import { useAnalysis } from '@/lib/store'
 import { useResultsQuery } from '@/lib/results/useResultsQuery'
@@ -93,6 +93,18 @@ function ResultsView({ analysis }: { analysis: Analysis }) {
   const [page, setPage] = useState({ key: viewKey, count: PAGE_SIZE })
   const count = page.key === viewKey ? page.count : PAGE_SIZE
 
+  // A new list starts at its first row. When the pinned bar covers that row, scroll it back out; otherwise stay put.
+  const barRef = useRef<HTMLDivElement>(null)
+  const listRef = useRef<HTMLDivElement>(null)
+  const shownKey = useRef(viewKey)
+  useLayoutEffect(() => {
+    if (shownKey.current === viewKey) return
+    shownKey.current = viewKey
+    if (!barRef.current || !listRef.current) return
+    const hidden = barRef.current.getBoundingClientRect().bottom - listRef.current.getBoundingClientRect().top
+    if (hidden > 1) window.scrollBy({ top: -hidden, behavior: 'instant' })
+  }, [viewKey])
+
   const onExport = () => {
     if (list.length === 0) return
     const filename = downloadCsv(list, tab)
@@ -166,7 +178,7 @@ function ResultsView({ analysis }: { analysis: Analysis }) {
       <StatsRow analysis={analysis} />
       <Tabs value={tab} onValueChange={(v) => isTab(v) && setTab(v)}>
         {/* Tabs, tools and filters stay pinned while the list scrolls (from 640px; on phones the block is too tall). */}
-        <div className="mt-12 bg-background sm:sticky sm:top-0 sm:z-30 sm:mt-16 sm:pt-3">
+        <div ref={barRef} className="mt-12 bg-background sm:sticky sm:top-0 sm:z-30 sm:-mx-4 sm:mt-16 sm:px-4 sm:pt-3">
           <Toolbar
             counts={counts}
             sort={sort}
@@ -195,9 +207,9 @@ function ResultsView({ analysis }: { analysis: Analysis }) {
         <p role="status" className="sr-only">
           {status}
         </p>
-        <TabPanel value={tab}>
-          {body}
-        </TabPanel>
+        <div ref={listRef}>
+          <TabPanel value={tab}>{body}</TabPanel>
+        </div>
       </Tabs>
       <ScrollJump />
     </main>

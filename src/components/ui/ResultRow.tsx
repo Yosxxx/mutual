@@ -33,7 +33,7 @@ export function ResultRow({ index, username, meta, query, ref }: ResultRowProps)
         target="_blank"
         rel="noopener noreferrer"
         aria-label={`${username}, ${meta}. View on Instagram, opens in a new tab`}
-        className={`${rowLayout} result-row group rounded-lg transition-[background-color] duration-150 hover:bg-card focus-visible:outline-offset-[-2px]`}
+        className={`${rowLayout} result-row group rounded-lg sm:scroll-mt-60 transition-[background-color] duration-150 hover:bg-card focus-visible:outline-offset-[-2px]`}
       >
         <span aria-hidden className="w-6 shrink-0 font-mono text-xs text-subtle-foreground sm:w-7">
           {number}
