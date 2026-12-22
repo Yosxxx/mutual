@@ -1,4 +1,5 @@
 import { useDeferredValue, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
+import { ArrowRight } from 'lucide-react'
 import type { Analysis, TabKey } from '@/lib/types'
 import { useAnalysis } from '@/lib/store'
 import { useResultsQuery } from '@/lib/results/useResultsQuery'
@@ -19,6 +20,7 @@ import { ScrollJump } from '@/components/layout/ScrollJump'
 import { Button, ButtonLink } from '@/components/ui/Button'
 import { EmptyState } from '@/components/ui/EmptyState'
 import { FilterChip } from '@/components/ui/FilterChip'
+import { PageMessage } from '@/components/ui/PageTitle'
 import { TabPanel, Tabs } from '@/components/ui/Tabs'
 import { useToast } from '@/components/ui/Toast'
 import { Headline } from './results/Headline'
@@ -41,23 +43,25 @@ const isTab = (v: string): v is TabKey => TAB_ORDER.some((t) => t === v)
 
 export default function Results() {
   const { analysis } = useAnalysis()
-  if (!analysis) {
-    return (
-      <main className={shell}>
-        <EmptyState
-          variant="all-clear"
-          title="Nothing to show yet."
-          description="Upload your Instagram export to see your results."
-          action={
-            <ButtonLink to="/upload" variant="primary" size="lg">
-              Upload your export →
-            </ButtonLink>
-          }
-        />
-      </main>
-    )
-  }
-  return <ResultsView analysis={analysis} />
+  return analysis ? <ResultsView analysis={analysis} /> : <NoResults />
+}
+
+function NoResults() {
+  useEffect(() => {
+    document.title = 'Results · mutual'
+  }, [])
+
+  return (
+    <PageMessage
+      title="Nothing to show yet."
+      lead="Upload your Instagram export to see your results."
+      action={
+        <ButtonLink to="/upload" size="lg" trailingIcon={ArrowRight}>
+          Upload your export
+        </ButtonLink>
+      }
+    />
+  )
 }
 
 function ResultsView({ analysis }: { analysis: Analysis }) {
@@ -181,7 +185,7 @@ function ResultsView({ analysis }: { analysis: Analysis }) {
   }
 
   return (
-    <main className={shell}>
+    <main id="main" className={shell}>
       <Headline tab={tab} count={tabList.length} />
       <StatsRow analysis={analysis} />
       <Tabs value={tab} onValueChange={(v) => isTab(v) && setTab(v)}>

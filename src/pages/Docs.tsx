@@ -1,10 +1,9 @@
 import { useEffect } from 'react'
 import { ArrowRight, FolderTree, ShieldCheck } from 'lucide-react'
-import { Link } from 'react-router'
 import { ScrollJump } from '@/components/layout/ScrollJump'
 import { ButtonAnchor, ButtonLink } from '@/components/ui/Button'
-
-const EXPORT_URL = 'https://accountscenter.instagram.com/info_and_permissions/'
+import { PageLead, PageTitle } from '@/components/ui/PageTitle'
+import { EXPORT_PAGE_URL } from '@/lib/instagram/links'
 
 const STEPS = [
   { title: 'Open Instagram’s export page', body: 'Use the button below and log in with the account you want to check.' },
@@ -12,6 +11,13 @@ const STEPS = [
   { title: 'Choose the options', body: 'Export to device. Followers and following, All time, JSON.' },
   { title: 'Wait for the email', body: 'Usually a few hours, up to 48.' },
   { title: 'Upload the .zip', body: 'Drop it on the Upload page. No need to unzip it.' },
+]
+
+const SETTINGS = [
+  ['Where', 'Export to device'],
+  ['What', 'Followers and following'],
+  ['Dates', 'All time'],
+  ['Format', 'JSON'],
 ]
 
 const TREE = `<export>.zip
@@ -24,28 +30,24 @@ function Divider() {
   return <hr className="border-0 border-t border-border" />
 }
 
-function Summary() {
+/** Stays beside the steps on wide screens, to copy from while filling in Instagram's form. Step 3 covers phones. */
+function Settings() {
   return (
     <aside
-      aria-labelledby="summary-title"
-      className="rounded-2xl border border-border bg-card p-7 lg:sticky lg:top-8 lg:self-start lg:w-[280px] lg:shrink-0"
+      aria-labelledby="settings-title"
+      className="hidden rounded-2xl border border-border bg-card p-7 lg:sticky lg:top-8 lg:order-first lg:block lg:w-[280px] lg:shrink-0 lg:self-start"
     >
-      <h2 id="summary-title" className="text-lg font-medium">
-        Quick summary
+      <h2 id="settings-title" className="text-lg font-medium">
+        Settings to pick
       </h2>
-      <ol className="mt-5 space-y-2 text-sm text-muted-foreground">
-        <li>1. Request your export in JSON.</li>
-        <li>2. Download the ZIP from the email.</li>
-        <li>
-          3. Upload the ZIP to{' '}
-          <Link to="/upload" className="text-foreground underline underline-offset-2">
-            /upload
-          </Link>
-        </li>
-      </ol>
-      <ButtonLink to="/upload" size="md" className="mt-6">
-        Start analysis
-      </ButtonLink>
+      <dl className="mt-5 space-y-4 text-sm">
+        {SETTINGS.map(([name, value]) => (
+          <div key={name}>
+            <dt className="text-[13px] text-muted-foreground">{name}</dt>
+            <dd className="mt-0.5 font-medium">{value}</dd>
+          </div>
+        ))}
+      </dl>
     </aside>
   )
 }
@@ -58,16 +60,11 @@ export default function Docs() {
   return (
     <main
       id="main"
-      className="mx-auto flex w-full max-w-[1064px] flex-col gap-8 px-6 pb-24 pt-12 lg:flex-row lg:gap-16 lg:pt-[100px]"
+      className="mx-auto flex w-full max-w-[1064px] flex-col gap-8 px-6 pb-24 pt-16 sm:pt-24 lg:flex-row lg:gap-16"
     >
-      <Summary />
       <div className="min-w-0 flex-1 lg:max-w-[720px]">
-        <h1 className="text-[clamp(2.25rem,7vw,3.5rem)] font-medium leading-[1.1] tracking-[-0.03em]">
-          Export your Instagram data
-        </h1>
-        <p className="mt-4 text-xl text-muted-foreground">
-          Request your data as JSON, then drop the .zip on the Upload page.
-        </p>
+        <PageTitle>Export your Instagram data</PageTitle>
+        <PageLead>Request your data as JSON, then drop the .zip on the Upload page.</PageLead>
 
         <div className="mt-10 flex items-center gap-3 rounded-xl border border-border bg-card px-5 py-4 text-sm">
           <ShieldCheck className="size-4 shrink-0" aria-hidden />
@@ -98,7 +95,7 @@ export default function Docs() {
               </li>
             ))}
           </ol>
-          <ButtonAnchor href={EXPORT_URL} variant="outline" size="lg" className="mt-10">
+          <ButtonAnchor href={EXPORT_PAGE_URL} variant="outline" size="lg" className="mt-10">
             Open Instagram’s export page
           </ButtonAnchor>
           <p className="mt-4 break-all font-mono text-[13px] text-muted-foreground">
@@ -123,10 +120,11 @@ export default function Docs() {
             selected.
           </p>
           <ButtonLink to="/upload" size="lg" trailingIcon={ArrowRight} className="mt-12">
-            Go to Upload
+            Upload your export
           </ButtonLink>
         </section>
       </div>
+      <Settings />
       <ScrollJump />
     </main>
   )

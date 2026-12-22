@@ -4,6 +4,7 @@ import { useNavigate } from 'react-router'
 import { Button } from '@/components/ui/Button'
 import { Dropzone } from '@/components/ui/Dropzone'
 import { ErrorCard } from '@/components/ui/ErrorCard'
+import { PageLead, PageTitle } from '@/components/ui/PageTitle'
 import { ProgressCard } from '@/components/ui/ProgressCard'
 import { useToast } from '@/components/ui/Toast'
 import { EXPORT_PAGE_URL } from '@/lib/instagram/links'
@@ -131,13 +132,9 @@ export default function Upload() {
   const selectedFile = state.status === 'selected' || state.status === 'reading' ? state.file : null
 
   return (
-    <main className="mx-auto w-full max-w-[640px] px-6 pb-24 pt-16 sm:pt-24">
-      <h1 className="text-[clamp(2.5rem,8vw,3.5rem)] font-medium leading-[1.1] tracking-[-0.04em] text-foreground">
-        Drop in your export.
-      </h1>
-      <p className="mt-4 text-lg text-muted-foreground sm:text-xl">
-        The .zip file Instagram emailed you. No need to unzip it first.
-      </p>
+    <main id="main" className="mx-auto w-full max-w-[640px] px-6 pb-24 pt-16 sm:pt-24">
+      <PageTitle>Drop in your export.</PageTitle>
+      <PageLead>The .zip file Instagram emailed you. No need to unzip it first.</PageLead>
 
       <div ref={zoneRef} className="mt-12">
         {state.status === 'reading' ? (
