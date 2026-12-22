@@ -20,7 +20,7 @@ type UploadState =
   | { status: 'rejected' } // non-zip chosen: Dropzone error
   | { status: 'selected'; file: File }
   | { status: 'reading'; file: File; progress: ParseProgress }
-  | { status: 'error'; kind: 'html' | 'missing-files' | 'unreadable'; files: ExportFileCheck[] }
+  | { status: 'error'; kind: 'html' | 'missing-files' | 'unreadable'; fileName: string; files: ExportFileCheck[] }
 
 const wait = (ms: number) => new Promise<void>((resolve) => setTimeout(resolve, ms))
 
@@ -46,6 +46,7 @@ export default function Upload() {
   const [state, setState] = useState<UploadState>({ status: 'idle' })
   const mounted = useRef(true)
   const zoneRef = useRef<HTMLDivElement>(null)
+  const analyzeRef = useRef<HTMLButtonElement>(null)
 
   useEffect(() => {
     document.title = 'Upload · mutual'
@@ -58,6 +59,27 @@ export default function Upload() {
     }
   }, [])
 
+  // A file dropped beside the dropzone must not make the browser open it and leave the page.
+  useEffect(() => {
+    const block = (e: DragEvent) => {
+      if (e.defaultPrevented || !e.dataTransfer?.types.includes('Files')) return
+      e.preventDefault()
+      e.dataTransfer.dropEffect = 'none'
+    }
+    window.addEventListener('dragover', block)
+    window.addEventListener('drop', block)
+    return () => {
+      window.removeEventListener('dragover', block)
+      window.removeEventListener('drop', block)
+    }
+  }, [])
+
+  // The dropzone is gone once a file is chosen: keep keyboard focus on the next step.
+  const { status } = state
+  useEffect(() => {
+    if (status === 'selected') analyzeRef.current?.focus()
+  }, [status])
+
   const reset = useCallback(() => {
     setState({ status: 'idle' })
     // Move focus to the fresh dropzone so the picker is one keypress away.
@@ -66,7 +88,7 @@ export default function Upload() {
 
   const analyze = async (file: File) => {
     const startedAt = performance.now()
-    setState({ status: 'reading', file, progress: { ratio: 0, step: 'Opening zip' } })
+    setState({ status: 'reading', file, progress: { ratio: 0, step: 'Opening the .zip' } })
     try {
       const result = await parseExport(file, (progress) => {
         if (mounted.current) setState((s) => (s.status === 'reading' ? { ...s, progress } : s))
@@ -88,10 +110,10 @@ export default function Upload() {
         if (err.kind === 'wrong-file') {
           setState({ status: 'rejected' })
         } else {
-          setState({ status: 'error', kind: err.kind, files: err.files })
+          setState({ status: 'error', kind: err.kind, fileName: file.name, files: err.files })
         }
       } else {
-        setState({ status: 'error', kind: 'unreadable', files: [] })
+        setState({ status: 'error', kind: 'unreadable', fileName: file.name, files: [] })
       }
     }
   }
@@ -121,13 +143,13 @@ export default function Upload() {
         {state.status === 'reading' ? (
           <ProgressCard fileName={state.file.name} ratio={state.progress.ratio} step={state.progress.step} />
         ) : state.status === 'error' ? (
-          <ErrorCard kind={state.kind} files={state.files} onRetry={reset} />
+          <ErrorCard kind={state.kind} fileName={state.fileName} files={state.files} onRetry={reset} />
         ) : (
           <Dropzone
             file={selectedFile}
             error={state.status === 'rejected' ? 'wrong-file' : null}
             onFile={(file) => setState({ status: 'selected', file })}
-            onClear={() => setState({ status: 'idle' })}
+            onClear={reset}
             onReject={() => setState({ status: 'rejected' })}
           />
         )}
@@ -161,6 +183,7 @@ export default function Upload() {
           Processed on this device. Nothing is uploaded.
         </p>
         <Button
+          ref={analyzeRef}
           size="lg"
           className="ml-auto"
           trailingIcon={reading ? undefined : ArrowRight}

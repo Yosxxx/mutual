@@ -8,18 +8,18 @@ type ErrorKind = 'missing-files' | 'html' | 'unreadable'
 
 interface ErrorCardProps {
   kind: ErrorKind
+  /** The file the user picked; stays visible so they know which one failed. */
+  fileName?: string
   /** Optional checklist of expected files. */
   files?: ExportFileCheck[]
   /** "Choose another file" (resets). */
   onRetry: () => void
-  /** Optional primary "Try again" for the unreadable variant (same file). */
-  onTryAgain?: () => void
 }
 
 const COPY: Record<ErrorKind, { title: string; description: string }> = {
   'missing-files': {
-    title: 'We couldn’t find your followers.',
-    description: 'This export doesn’t include Followers and following. Request a new export with that box ticked.',
+    title: 'This export is missing a list.',
+    description: 'mutual needs both your followers and who you follow. Request a new export with Followers and following selected.',
   },
   html: {
     title: 'This export is in HTML, not JSON.',
@@ -32,7 +32,7 @@ const COPY: Record<ErrorKind, { title: string; description: string }> = {
 }
 
 /** Replaces the dropzone when an export can't be used. Destructive edge + icon, no red fill. */
-export function ErrorCard({ kind, files = [], onRetry, onTryAgain }: ErrorCardProps) {
+export function ErrorCard({ kind, fileName, files = [], onRetry }: ErrorCardProps) {
   const { title, description } = COPY[kind]
   return (
     <div role="alert" className="rounded-2xl border border-destructive bg-card p-6">
@@ -41,8 +41,13 @@ export function ErrorCard({ kind, files = [], onRetry, onTryAgain }: ErrorCardPr
           <CircleAlert className="size-4" />
         </span>
         <div className="min-w-0">
-          <h2 className="text-[15px] font-medium leading-8 text-foreground">{title}</h2>
-          <p className="text-sm text-muted-foreground">{description}</p>
+          <h2 className="pt-1 text-[15px] font-medium leading-6 text-foreground">{title}</h2>
+          <p className="mt-1 text-sm text-muted-foreground">{description}</p>
+          {fileName && (
+            <p className="mt-2 break-all font-mono text-xs text-muted-foreground">
+              {fileName}
+            </p>
+          )}
         </div>
       </div>
       {files.length > 0 && (
@@ -71,7 +76,6 @@ export function ErrorCard({ kind, files = [], onRetry, onTryAgain }: ErrorCardPr
         <Button variant="outline" onClick={onRetry}>
           Choose another file
         </Button>
-        {kind === 'unreadable' && onTryAgain && <Button onClick={onTryAgain}>Try again</Button>}
       </div>
     </div>
   )

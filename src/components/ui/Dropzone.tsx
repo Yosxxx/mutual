@@ -48,9 +48,36 @@ export function Dropzone({ file, error, onFile, onClear, onReject, className }: 
     />
   )
 
+  const onDragOver = (e: DragEvent<HTMLDivElement>) => {
+    e.preventDefault()
+    e.dataTransfer.dropEffect = 'copy'
+    if (!dragging) setDragging(true)
+  }
+
+  const onDragLeave = (e: DragEvent<HTMLDivElement>) => {
+    if (e.relatedTarget instanceof Node && e.currentTarget.contains(e.relatedTarget)) return
+    setDragging(false)
+  }
+
+  const onDrop = (e: DragEvent<HTMLDivElement>) => {
+    e.preventDefault()
+    setDragging(false)
+    accept(e.dataTransfer.files[0])
+  }
+
+  const dropTarget = { onDragEnter: onDragOver, onDragOver, onDragLeave, onDrop }
+
   if (file) {
     return (
-      <div className={cn('flex items-center gap-4 rounded-2xl border border-input bg-card p-5 sm:p-6', className)}>
+      // Dropping another .zip here replaces the chosen one.
+      <div
+        {...dropTarget}
+        className={cn(
+          'flex items-center gap-4 rounded-2xl border p-5 transition-[background-color,border-color] duration-150 sm:p-6',
+          dragging ? 'border-brand bg-brand-muted' : 'border-input bg-card',
+          className,
+        )}
+      >
         <FileIcon aria-hidden className="size-5 shrink-0 text-muted-foreground" />
         <div className="flex min-w-0 flex-1 flex-col">
           <span className="truncate text-[15px] font-medium text-foreground">{file.name}</span>
@@ -73,23 +100,6 @@ export function Dropzone({ file, error, onFile, onClear, onReject, className }: 
     }
   }
 
-  const onDragOver = (e: DragEvent<HTMLDivElement>) => {
-    e.preventDefault()
-    e.dataTransfer.dropEffect = 'copy'
-    if (!dragging) setDragging(true)
-  }
-
-  const onDragLeave = (e: DragEvent<HTMLDivElement>) => {
-    if (e.relatedTarget instanceof Node && e.currentTarget.contains(e.relatedTarget)) return
-    setDragging(false)
-  }
-
-  const onDrop = (e: DragEvent<HTMLDivElement>) => {
-    e.preventDefault()
-    setDragging(false)
-    accept(e.dataTransfer.files[0])
-  }
-
   const hasError = Boolean(error) && !dragging
 
   return (
@@ -102,10 +112,7 @@ export function Dropzone({ file, error, onFile, onClear, onReject, className }: 
       aria-describedby={helpId}
       onClick={open}
       onKeyDown={onKeyDown}
-      onDragEnter={onDragOver}
-      onDragOver={onDragOver}
-      onDragLeave={onDragLeave}
-      onDrop={onDrop}
+      {...dropTarget}
       className={cn(
         'flex min-h-[250px] cursor-pointer flex-col items-center justify-center gap-4 rounded-2xl border border-dashed px-6 py-10 text-center transition-[background-color,border-color] duration-150',
         dragging
@@ -131,7 +138,7 @@ export function Dropzone({ file, error, onFile, onClear, onReject, className }: 
             That’s not a .zip. Choose the .zip file Instagram emailed you.
           </p>
         ) : (
-          <p className="text-sm font-medium text-foreground">{dragging ? 'Release to upload' : 'Drop your .zip here, or browse'}</p>
+          <p className="text-sm font-medium text-foreground">{dragging ? 'Drop it here' : 'Drop your .zip here, or browse'}</p>
         )}
       </div>
     </div>
