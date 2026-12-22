@@ -42,7 +42,7 @@ export function ToastProvider({ children }: { children: ReactNode }) {
       <div
         role="status"
         aria-live="polite"
-        className="pointer-events-none fixed inset-x-4 bottom-6 z-50 flex justify-end sm:inset-x-auto sm:right-6"
+        className="pointer-events-none fixed inset-x-6 bottom-6 z-50 flex justify-end sm:inset-x-auto sm:right-6"
       >
         <AnimatePresence mode="wait">
           {current && <ToastCard key={current.id} item={current} onDismiss={dismiss} />}
@@ -76,6 +76,7 @@ function ToastCard({ item, onDismiss }: { item: ToastItem; onDismiss: () => void
 
   return (
     <motion.div
+      data-toast=""
       initial={{ opacity: 0, y: reduce ? 0 : 8 }}
       animate={{ opacity: 1, y: 0 }}
       exit={{ opacity: 0, transition: { duration: 0.15 } }}
