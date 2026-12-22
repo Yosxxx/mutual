@@ -4,7 +4,7 @@ import { formatCompact, formatCount } from '../utils.ts'
 export const PAGE_SIZE = 10
 
 export const TAB_LABELS: Record<TabKey, string> = {
-  notBack: "Don't follow back",
+  notBack: 'Don’t follow back',
   fans: 'Fans',
   mutuals: 'Mutuals',
 }
@@ -157,10 +157,10 @@ export function headline(tab: TabKey, count: number): { lead: string; serif: str
   const serif =
     tab === 'notBack'
       ? one
-        ? "doesn't follow you back."
-        : "don't follow you back."
+        ? 'doesn’t follow you back.'
+        : 'don’t follow you back.'
       : tab === 'fans'
-        ? "you don't follow back."
+        ? 'you don’t follow back.'
         : one
           ? 'follows you back.'
           : 'follow you back.'

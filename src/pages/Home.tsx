@@ -5,7 +5,7 @@ import { ButtonLink } from '@/components/ui/Button'
 import { TextFlip } from '@/components/ui/TextFlip'
 
 const QUOTE = {
-  lines: ["Behind every follow, someone's watching.", 'Some are real. Most are not.'],
+  lines: ['Behind every follow, someone’s watching.', 'Some are real. Most are not.'],
   lead: 'Every profile is a',
   words: [
     { text: 'loyal.', className: 'text-success' },
@@ -14,7 +14,7 @@ const QUOTE = {
     { text: 'watcher.', className: 'text-brand' },
   ],
   srLabel:
-    "Behind every follow, someone's watching. Some are real. Most are not. Every profile is loyal, fake, a ghost, or a watcher.",
+    'Behind every follow, someone’s watching. Some are real. Most are not. Every profile is loyal, fake, a ghost, or a watcher.',
 }
 
 // Lead-in lines stay small so 'Every profile is a' carries the emphasis; on phones each fits on one or two short lines.
@@ -39,9 +39,10 @@ export default function Home() {
   const tail = 2 * 0.12 + 0.15
 
   return (
+    // The bottom padding equals the nav height, so the block sits in the exact middle of the window.
     <main
       id="main"
-      className="mx-auto flex min-h-[calc(100svh-5rem)] w-full max-w-[1320px] flex-col items-center justify-center px-6 pb-[8vh] text-center sm:min-h-[calc(100svh-6rem)]"
+      className="mx-auto flex min-h-[calc(100svh-5rem)] w-full max-w-[1320px] flex-col items-center justify-center px-6 pb-20 text-center sm:min-h-[calc(100svh-6rem)] sm:pb-24"
     >
       <h1 aria-label={QUOTE.srLabel} className="font-sans font-medium text-foreground">
         <motion.span className={`${LINE} text-foreground`} {...reveal(0)}>
@@ -67,11 +68,12 @@ export default function Home() {
       >
         Find out who follows back. Your export never leaves your device.
       </motion.p>
-      <motion.div className="mt-8 flex flex-wrap-reverse items-center justify-center gap-4" {...reveal(tail)}>
-        <ButtonLink to="/docs" variant="ghost" size="lg" trailingIcon={ArrowRight}>
+      {/* Equal widths, so the gap between the buttons falls on the page's centre line. */}
+      <motion.div className="mt-8 grid gap-4 sm:grid-cols-2" {...reveal(tail)}>
+        <ButtonLink to="/docs" variant="outline" size="lg" trailingIcon={ArrowRight}>
           How to get your export
         </ButtonLink>
-        <ButtonLink to="/upload" size="lg" trailingIcon={ArrowRight}>
+        <ButtonLink to="/upload" size="lg" trailingIcon={ArrowRight} className="max-sm:order-first">
           Upload your export
         </ButtonLink>
       </motion.div>

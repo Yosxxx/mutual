@@ -96,11 +96,11 @@ await check('query helpers', () => {
   assert.equal(relativeTime(now - 14 * day, now), '2 weeks ago')
   assert.equal(loadMoreLabel(10, 48), 'Show 10 more')
   assert.equal(loadMoreLabel(10, 13), 'Show 3 more')
-  assert.deepEqual(headline('notBack', 48), { lead: '48 people', serif: "don't follow you back." })
+  assert.deepEqual(headline('notBack', 48), { lead: '48 people', serif: 'don’t follow you back.' })
   assert.deepEqual(headline('notBack', 9876).lead, '9,876 people')
   assert.deepEqual(headline('notBack', 12345).lead, '12.3K people')
   assert.deepEqual(headline('notBack', 2_500_000).lead, '2.5M people')
-  assert.deepEqual(headline('notBack', 1), { lead: '1 person', serif: "doesn't follow you back." })
+  assert.deepEqual(headline('notBack', 1), { lead: '1 person', serif: 'doesn’t follow you back.' })
   const accs = [
     { username: 'b', href: 'x', youFollowedAt: now - 500 * day },
     { username: 'a', href: 'x' },
