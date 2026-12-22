@@ -1,32 +1,33 @@
 import { Search, X } from 'lucide-react'
-import { Fragment, useId, type KeyboardEvent, type Ref } from 'react'
+import { Fragment, useImperativeHandle, useRef, type KeyboardEvent, type Ref } from 'react'
 import { cn } from '@/lib/utils'
 
 interface SearchFieldProps {
   value: string
   onChange: (value: string) => void
-  placeholder?: string
-  /** Accessible name (defaults to the placeholder). */
-  label?: string
   className?: string
   ref?: Ref<HTMLInputElement>
 }
 
-/** Filter-as-you-type field. Esc or the ✕ button clears it. */
+/** Filter-as-you-type field. Esc or the ✕ button clears it and keeps focus in the field. */
 export function SearchField({
   value,
   onChange,
-  placeholder = 'Search usernames',
-  label,
   className,
   ref,
 }: SearchFieldProps) {
-  const id = useId()
+  const inputRef = useRef<HTMLInputElement>(null)
+  useImperativeHandle(ref, () => inputRef.current!)
+
+  const clear = () => {
+    onChange('')
+    inputRef.current?.focus()
+  }
 
   const onKeyDown = (e: KeyboardEvent<HTMLInputElement>) => {
     if (e.key === 'Escape' && value) {
       e.preventDefault()
-      onChange('')
+      clear()
     }
   }
 
@@ -34,14 +35,13 @@ export function SearchField({
     <div className={cn('relative flex h-9 w-full items-center sm:w-[200px]', className)}>
       <Search aria-hidden className="pointer-events-none absolute left-3 size-3.5 text-muted-foreground" />
       <input
-        ref={ref}
-        id={id}
+        ref={inputRef}
         type="text"
         value={value}
         onChange={(e) => onChange(e.target.value)}
         onKeyDown={onKeyDown}
-        placeholder={placeholder}
-        aria-label={label ?? placeholder}
+        placeholder="Search usernames"
+        aria-label="Search usernames"
         autoComplete="off"
         autoCapitalize="off"
         spellCheck={false}
@@ -51,7 +51,7 @@ export function SearchField({
         <button
           type="button"
           aria-label="Clear search"
-          onClick={() => onChange('')}
+          onClick={clear}
           className="absolute right-1.5 inline-flex size-6 cursor-pointer items-center justify-center rounded-full text-muted-foreground transition-[color,background-color] hover:bg-accent hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
         >
           <X aria-hidden className="size-3.5" />
@@ -76,7 +76,7 @@ export function Highlight({ text, query }: HighlightProps) {
   return (
     <Fragment>
       {text.slice(0, i)}
-      <mark className="rounded-sm bg-brand-muted text-foreground">{text.slice(i, i + q.length)}</mark>
+      <mark className="bg-transparent text-brand underline decoration-1 underline-offset-2">{text.slice(i, i + q.length)}</mark>
       {text.slice(i + q.length)}
     </Fragment>
   )

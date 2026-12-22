@@ -1,5 +1,5 @@
-import { useCallback } from 'react'
-import { useSearchParams } from 'react-router'
+import { useCallback, useState } from 'react'
+import { useLocation, useNavigationType, useSearchParams } from 'react-router'
 import type { FilterKey, SortKey, TabKey } from '../types.ts'
 import { SORT_ORDER, TAB_ORDER, filtersFor } from './query.ts'
 
@@ -28,7 +28,18 @@ export function useResultsQuery(): ResultsQuery {
   const tab = readTab(params)
   const sort = SORT_ORDER.find((s) => s === params.get('sort')) ?? DEFAULT_SORT
   const filter = filtersFor(tab).find((f) => f.key === params.get('filter'))?.key ?? 'all'
-  const q = params.get('q') ?? ''
+
+  // The field needs its own state: the router applies URL changes a moment later, which would move the caret mid-word.
+  // The URL only writes back on back/forward, once per navigation.
+  const urlQ = params.get('q') ?? ''
+  const [q, setText] = useState(urlQ)
+  const { key } = useLocation()
+  const navigation = useNavigationType()
+  const [seenKey, setSeenKey] = useState(key)
+  if (key !== seenKey) {
+    setSeenKey(key)
+    if (navigation === 'POP') setText(urlQ)
+  }
 
   const update = useCallback(
     (mutate: (next: URLSearchParams) => void, replace: boolean) => {
@@ -70,11 +81,13 @@ export function useResultsQuery(): ResultsQuery {
     [update],
   )
   const setQ = useCallback(
-    (value: string) =>
+    (value: string) => {
+      setText(value)
       update((n) => {
         if (value === '') n.delete('q')
         else n.set('q', value)
-      }, true),
+      }, true)
+    },
     [update],
   )
 

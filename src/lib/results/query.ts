@@ -1,5 +1,5 @@
 import type { Account, Analysis, FilterKey, SortKey, TabKey } from '../types.ts'
-import { formatCompact } from '../utils.ts'
+import { formatCompact, formatCount } from '../utils.ts'
 
 export const PAGE_SIZE = 10
 
@@ -171,6 +171,17 @@ export function headline(tab: TabKey, count: number): { lead: string; serif: str
 export function loadMoreLabel(shown: number, total: number): string {
   const left = Math.max(0, total - shown)
   return `Show ${Math.min(PAGE_SIZE, left)} more`
+}
+
+/** The line under the list, also announced to screen readers. `query` is the search text, if any. */
+export function listStatus(shown: number, total: number, query: string): string {
+  if (query) {
+    if (total === 0) return `No usernames match “${query}”.`
+    const matches = `${formatCount(total)} ${total === 1 ? 'match' : 'matches'} for “${query}”`
+    return shown < total ? `Showing ${formatCount(shown)} of ${matches}` : matches
+  }
+  if (total === 0) return ''
+  return shown < total ? `Showing ${formatCount(shown)} of ${formatCount(total)}` : `Showing all ${formatCount(total)}`
 }
 
 /** YYYY-MM-DD in the user's own time zone, so the export agrees with the dates on screen. */

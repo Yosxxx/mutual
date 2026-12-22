@@ -7,7 +7,7 @@ import { makeSampleAnalysis } from '../src/lib/instagram/sample.ts'
 import { ParseError } from '../src/lib/types.ts'
 import type { ExportFileCheck, ParseErrorKind, ParseProgress } from '../src/lib/types.ts'
 import {
-  applyFilter, applySearch, applySort, csvFilename, headline, loadMoreLabel, relativeTime, rowMeta, tabDate, toCsv,
+  applyFilter, applySearch, applySort, csvFilename, headline, listStatus, loadMoreLabel, relativeTime, rowMeta, tabDate, toCsv,
 } from '../src/lib/results/query.ts'
 
 const dir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', 'fixtures')
@@ -137,6 +137,12 @@ await check('query helpers', () => {
   for (const at of [new Date(2019, 0, 1, 0, 30), new Date(2019, 0, 1, 23, 30)])
     assert.match(toCsv([{ username: 'a', href: 'h', youFollowedAt: at.getTime() }], 'notBack'), /2019-01-01/)
   assert.equal(csvFilename('notBack', new Date(2026, 0, 5)), 'mutual-dont-follow-back-2026-01-05.csv')
+  assert.equal(listStatus(10, 984, ''), 'Showing 10 of 984')
+  assert.equal(listStatus(48, 48, ''), 'Showing all 48')
+  assert.equal(listStatus(10, 31, 'ma'), 'Showing 10 of 31 matches for “ma”')
+  assert.equal(listStatus(1, 1, 'ma'), '1 match for “ma”')
+  assert.equal(listStatus(0, 0, 'zz'), 'No usernames match “zz”.')
+  assert.equal(listStatus(0, 0, ''), '')
 })
 
 console.log(failed ? `\n${failed} FAILED` : '\nAll passed')

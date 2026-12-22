@@ -1,4 +1,4 @@
-import { useDeferredValue, useEffect, useMemo, useState } from 'react'
+import { useDeferredValue, useEffect, useMemo, useRef, useState } from 'react'
 import type { Analysis, TabKey } from '@/lib/types'
 import { useAnalysis } from '@/lib/store'
 import { useResultsQuery } from '@/lib/results/useResultsQuery'
@@ -11,6 +11,7 @@ import {
   applySort,
   downloadCsv,
   filtersFor,
+  listStatus,
   normaliseQuery,
   tabAccounts,
 } from '@/lib/results/query'
@@ -63,6 +64,7 @@ function ResultsView({ analysis }: { analysis: Analysis }) {
   const { tab, sort, filter, q, setTab, setSort, setFilter, setQ } = useResultsQuery()
   const toast = useToast()
   const dq = useDeferredValue(q)
+  const searchRef = useRef<HTMLInputElement>(null)
 
   useEffect(() => {
     document.title = `${TAB_LABELS[tab]} · mutual`
@@ -97,7 +99,13 @@ function ResultsView({ analysis }: { analysis: Analysis }) {
     toast({ title: 'CSV exported', description: filename })
   }
 
+  const clearSearch = () => {
+    setQ('')
+    searchRef.current?.focus()
+  }
+
   const searching = normaliseQuery(dq) !== ''
+  const status = listStatus(Math.min(count, list.length), list.length, searching ? dq.trim() : '')
 
   let body
   if (tabList.length === 0) {
@@ -118,9 +126,10 @@ function ResultsView({ analysis }: { analysis: Analysis }) {
     body = (
       <EmptyState
         variant="no-matches"
-        title={`No usernames match “${dq}”.`}
+        title={status}
+        description="Check the spelling, or search by part of the username."
         action={
-          <Button variant="ghost" size="lg" onClick={() => setQ('')}>
+          <Button variant="ghost" size="lg" onClick={clearSearch}>
             Clear search
           </Button>
         }
@@ -145,6 +154,7 @@ function ResultsView({ analysis }: { analysis: Analysis }) {
         tab={tab}
         q={dq}
         count={count}
+        status={status}
         onCount={(n) => setPage({ key: viewKey, count: n })}
       />
     )
@@ -163,6 +173,7 @@ function ResultsView({ analysis }: { analysis: Analysis }) {
             onSort={setSort}
             q={q}
             onQ={setQ}
+            searchRef={searchRef}
             onExport={onExport}
             exportDisabled={list.length === 0}
           />
@@ -180,6 +191,10 @@ function ResultsView({ analysis }: { analysis: Analysis }) {
             </div>
           )}
         </div>
+        {/* Always mounted, so screen readers also hear a search that finds nothing. */}
+        <p role="status" className="sr-only">
+          {status}
+        </p>
         <TabPanel value={tab}>
           {body}
         </TabPanel>

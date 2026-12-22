@@ -1,8 +1,8 @@
-import { useEffect, useRef } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import type { Account, TabKey } from '@/lib/types'
 import { LoadMore } from '@/components/ui/LoadMore'
 import { ResultRow } from '@/components/ui/ResultRow'
-import { PAGE_SIZE, rowMeta } from '@/lib/results/query'
+import { PAGE_SIZE, normaliseQuery, rowMeta } from '@/lib/results/query'
 
 interface ResultListProps {
   list: Account[]
@@ -10,15 +10,16 @@ interface ResultListProps {
   q: string
   /** How many rows are visible. */
   count: number
+  status: string
   onCount: (count: number) => void
 }
 
 /** Visible rows + LoadMore. Focus moves to the first new row after "Show more" or "Show all". */
-export function ResultList({ list, tab, q, count, onCount }: ResultListProps) {
+export function ResultList({ list, tab, q, count, status, onCount }: ResultListProps) {
   const rows = useRef<Array<HTMLAnchorElement | null>>([])
   const focusIndex = useRef<number | null>(null)
   const visible = list.slice(0, count)
-  const now = Date.now()
+  const [now] = useState(() => Date.now())
 
   useEffect(() => {
     if (focusIndex.current === null) return
@@ -47,10 +48,10 @@ export function ResultList({ list, tab, q, count, onCount }: ResultListProps) {
           index={i}
           username={acc.username}
           meta={rowMeta(acc, tab, now)}
-          query={q}
+          query={normaliseQuery(q)}
         />
       ))}
-      <LoadMore shown={visible.length} total={list.length} onMore={more} onAll={all} />
+      <LoadMore shown={visible.length} total={list.length} status={status} onMore={more} onAll={all} />
     </div>
   )
 }
