@@ -1,4 +1,4 @@
-/** Shared data contract. Every agent builds against these types. Do not change without telling the orchestrator. */
+/** The data types the reader, the results logic and the UI share. */
 
 /** One Instagram account. Timestamps are milliseconds since epoch. */
 export interface Account {

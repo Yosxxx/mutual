@@ -1,15 +1,11 @@
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react'
 import { ArrowUpDown, Check } from 'lucide-react'
 import { useCallback, useEffect, useId, useRef, useState, type KeyboardEvent, type ReactNode, type Ref } from 'react'
+import { SORT_LABELS, SORT_ORDER } from '@/lib/results/query'
 import type { SortKey } from '@/lib/types'
 import { cn } from '@/lib/utils'
 
-export const SORT_OPTIONS: ReadonlyArray<{ value: SortKey; label: string }> = [
-  { value: 'oldest', label: 'Oldest first' },
-  { value: 'newest', label: 'Newest first' },
-  { value: 'az', label: 'A to Z' },
-  { value: 'za', label: 'Z to A' },
-]
+const SORT_OPTIONS = SORT_ORDER.map((value) => ({ value, label: SORT_LABELS[value] }))
 
 interface SortTriggerProps {
   valueLabel: string

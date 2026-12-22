@@ -1,10 +1,8 @@
 import gsap from 'gsap'
 import { useEffect, useRef, useState } from 'react'
 import { cn, formatCompact, formatCount, formatShort } from '@/lib/utils'
-import { Skeleton } from './Skeleton'
 
-const prefersReducedMotion = () =>
-  typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches
+const prefersReducedMotion = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches
 
 interface StatProps {
   value: number
@@ -54,19 +52,6 @@ export function Stat({ value, label, divider = false, className }: StatProps) {
       <span aria-hidden className="text-[13px] text-muted-foreground">
         {label}
       </span>
-    </div>
-  )
-}
-
-/** Skeleton the same size as <Stat>. */
-export function StatLoading({ divider = false, className }: { divider?: boolean; className?: string }) {
-  return (
-    <div
-      role="presentation"
-      className={cn('flex min-w-0 flex-col gap-1', divider && 'border-l border-border pl-6', className)}
-    >
-      <Skeleton className="h-[clamp(35px,5.5vw,48px)] w-[clamp(80px,10vw,120px)]" />
-      <Skeleton className="h-[19px] w-16" />
     </div>
   )
 }

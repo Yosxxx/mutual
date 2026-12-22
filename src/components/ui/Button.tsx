@@ -4,7 +4,7 @@ import type { AnchorHTMLAttributes, ButtonHTMLAttributes, ReactNode, Ref } from 
 import { Link, type LinkProps } from 'react-router'
 import { cn } from '@/lib/utils'
 
-export const buttonVariants = cva(
+const buttonVariants = cva(
   'inline-flex shrink-0 cursor-pointer items-center justify-center gap-2 whitespace-nowrap rounded-full font-medium transition-[color,background-color,border-color,opacity,transform] duration-150 ease-out-soft active:scale-[0.98] disabled:pointer-events-none disabled:opacity-40 aria-disabled:pointer-events-none aria-disabled:opacity-40 [&_svg]:size-4 [&_svg]:shrink-0',
   {
     variants: {
@@ -79,18 +79,14 @@ export function ButtonLink({ variant, size, trailingIcon, leadingIcon, className
 }
 
 export type ButtonAnchorProps = BaseProps &
-  Omit<AnchorHTMLAttributes<HTMLAnchorElement>, 'children'> & {
-    /** Show the ↗ icon and open in a new tab (default true). */
-    external?: boolean
-  }
+  Omit<AnchorHTMLAttributes<HTMLAnchorElement>, 'children'>
 
-/** External link styled as a button. Opens in a new tab with a trailing ↗ by default. */
+/** External link styled as a button. Opens in a new tab with a trailing ↗. */
 export function ButtonAnchor({
   variant,
   size,
-  trailingIcon,
+  trailingIcon = ArrowUpRight,
   leadingIcon,
-  external = true,
   className,
   children,
   ...props
@@ -98,10 +94,11 @@ export function ButtonAnchor({
   return (
     <a
       className={cn(buttonVariants({ variant, size }), className)}
-      {...(external ? { target: '_blank', rel: 'noopener noreferrer' } : {})}
+      target="_blank"
+      rel="noopener noreferrer"
       {...props}
     >
-      <Content leadingIcon={leadingIcon} trailingIcon={trailingIcon ?? (external ? ArrowUpRight : undefined)}>
+      <Content leadingIcon={leadingIcon} trailingIcon={trailingIcon}>
         {children}
       </Content>
     </a>

@@ -2,6 +2,7 @@ import type JSZip from 'jszip'
 import { ParseError } from '../types.ts'
 import type { Account, Analysis, ParseProgress } from '../types.ts'
 import { analyze } from './analyze.ts'
+import { profileUrl } from './links.ts'
 
 const FOLLOWERS_JSON = /(?:^|\/)followers_and_following\/followers_(\d+)\.json$/
 const FOLLOWING_JSON = /(?:^|\/)followers_and_following\/following\.json$/
@@ -48,7 +49,7 @@ function readEntry(entry: Json, kind: 'followers' | 'following'): Account | null
   const username = normalise(raw)
   if (!username) return null
   const ts = toMs(item.timestamp)
-  const account: Account = { username, href: `https://www.instagram.com/${username}/` }
+  const account: Account = { username, href: profileUrl(username) }
   if (ts !== undefined) {
     if (kind === 'followers') account.followedYouAt = ts
     else account.youFollowedAt = ts

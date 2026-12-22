@@ -1,7 +1,7 @@
 import { cn } from '@/lib/utils'
 
 /** "lena.travels" -> "LT", "maya" -> "MA", "danielk_" -> "DA". */
-export function initials(username: string): string {
+function initials(username: string): string {
   const parts = username.split(/[._]+/).filter(Boolean)
   const letters =
     parts.length >= 2 ? (parts[0]![0]! + parts[1]![0]!) : (parts[0] ?? username).replace(/[^\p{L}\p{N}]/gu, '').slice(0, 2)

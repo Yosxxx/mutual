@@ -1,5 +1,6 @@
 import type { Account, Analysis } from '../types.ts'
 import { analyze } from './analyze.ts'
+import { profileUrl } from './links.ts'
 
 const FIRST = ['maya','leo','ava','noah','zoe','kai','ivy','eli','mia','jude','nora','finn','luna','omar','sara','theo','ines','hugo','lena','dani','alex','sam','jo','rio','tess','milo','cleo','remy','nico','june','ari','beck','cass','dev','elle','gus','hana','isla','jax','kit']
 const WORDS = ['studio','photo','films','eats','codes','trips','runs','draws','plays','makes','daily','official','shots','vibes','notes','works','lab','club','arts','home','garden','coffee','bikes','books','music','wild','north','south','paper','pixel']
@@ -17,7 +18,7 @@ function mulberry32(seed: number): () => number {
 
 const DAY = 86_400_000
 
-/** Deterministic fake data (~1,284 followers / ~1,032 following). For dev and testing only. */
+/** Deterministic fake data (~1,284 followers / ~1,032 following). Behind "try sample data", and used by the tests. */
 export function makeSampleAnalysis(): Analysis {
   const rnd = mulberry32(20240607)
   const pickOne = <T>(xs: T[]): T => xs[Math.floor(rnd() * xs.length)]
@@ -38,7 +39,7 @@ export function makeSampleAnalysis(): Analysis {
       }
     }
   }
-  const acc = (username: string): Account => ({ username, href: `https://www.instagram.com/${username}/` })
+  const acc = (username: string): Account => ({ username, href: profileUrl(username) })
   /** `bias` > 1 skews towards older (earlier) dates. */
   const ago = (maxYears: number, bias: number) => now - Math.floor(Math.pow(rnd(), bias) * maxYears * 365 * DAY)
 

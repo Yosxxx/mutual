@@ -1,6 +1,6 @@
 import { ArrowUpRight } from 'lucide-react'
 import type { Ref } from 'react'
-import { Skeleton } from './Skeleton'
+import { profileUrl } from '@/lib/instagram/links'
 import { Avatar } from './Avatar'
 import { Highlight } from './SearchField'
 
@@ -20,8 +20,6 @@ interface ResultRowProps {
 // while the text and the divider (drawn inset by the same amount) stay aligned with the toolbar above.
 const rowLayout =
   'relative -mx-3 flex min-h-20 items-center gap-3 px-3 after:absolute after:inset-x-3 after:bottom-0 after:h-px after:bg-border after:transition-[opacity] after:duration-150 sm:-mx-4 sm:gap-4 sm:px-4 sm:after:inset-x-4'
-
-export const profileUrl = (username: string) => `https://www.instagram.com/${username}/`
 
 /** One account. The whole row is a single link to the Instagram profile (new tab). */
 export function ResultRow({ index, username, meta, query, ref }: ResultRowProps) {
@@ -52,21 +50,6 @@ export function ResultRow({ index, username, meta, query, ref }: ResultRowProps)
           <ArrowUpRight className="size-3.5 transition-[transform] duration-150 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
         </span>
       </a>
-    </div>
-  )
-}
-
-/** Skeleton the same height as <ResultRow>. */
-export function ResultRowLoading() {
-  return (
-    <div role="presentation" className={rowLayout}>
-      <Skeleton className="h-3 w-6 shrink-0 sm:w-7" />
-      <Skeleton className="size-10 shrink-0 rounded-full" />
-      <div className="flex min-w-0 flex-1 flex-col gap-1.5">
-        <Skeleton className="h-4 w-36" />
-        <Skeleton className="h-3.5 w-28" />
-      </div>
-      <Skeleton className="mr-2 h-4 w-12 shrink-0" />
     </div>
   )
 }

@@ -16,6 +16,9 @@ export const SORT_LABELS: Record<SortKey, string> = {
   za: 'Z to A',
 }
 
+export const TAB_ORDER: TabKey[] = ['notBack', 'fans', 'mutuals']
+export const SORT_ORDER: SortKey[] = ['oldest', 'newest', 'az', 'za']
+
 const DAY = 86_400_000
 const YEAR = 365 * DAY
 
@@ -51,7 +54,6 @@ const ageBuckets = (date: (a: Account) => number | undefined): FilterDef[] => {
 
 const gap = (a: Account) => (both(a) ? Math.abs(a.youFollowedAt! - a.followedYouAt!) : undefined)
 
-// Filters only use what the export has: usernames and the two follow dates.
 const FILTERS: Record<TabKey, FilterDef[]> = {
   notBack: [all, ...ageBuckets((a) => a.youFollowedAt)],
   fans: [all, ...ageBuckets((a) => a.followedYouAt)],

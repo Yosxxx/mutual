@@ -4,9 +4,7 @@ import { Button } from '@/components/ui/Button'
 import { SearchField } from '@/components/ui/SearchField'
 import { SortMenu } from '@/components/ui/SortMenu'
 import { Tab, TabList } from '@/components/ui/Tabs'
-import { TAB_LABELS } from '@/lib/results/query'
-
-export const TAB_ORDER: TabKey[] = ['notBack', 'fans', 'mutuals']
+import { TAB_LABELS, TAB_ORDER } from '@/lib/results/query'
 
 interface ToolbarProps {
   counts: Record<TabKey, number>

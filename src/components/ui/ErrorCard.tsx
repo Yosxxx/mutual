@@ -1,9 +1,8 @@
 import { CircleAlert } from 'lucide-react'
 import type { ExportFileCheck } from '@/lib/types'
 import { Badge } from './Badge'
+import { EXPORT_PAGE_URL } from '@/lib/instagram/links'
 import { Button, ButtonAnchor } from './Button'
-
-export const EXPORT_PAGE_URL = 'https://accountscenter.instagram.com/info_and_permissions/'
 
 type ErrorKind = 'missing-files' | 'html' | 'unreadable'
 

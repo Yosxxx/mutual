@@ -1,10 +1,7 @@
 import { useCallback } from 'react'
 import { useSearchParams } from 'react-router'
 import type { FilterKey, SortKey, TabKey } from '../types.ts'
-import { filtersFor } from './query.ts'
-
-const TABS: TabKey[] = ['notBack', 'fans', 'mutuals']
-const SORTS: SortKey[] = ['oldest', 'newest', 'az', 'za']
+import { SORT_ORDER, TAB_ORDER, filtersFor } from './query.ts'
 
 export const DEFAULT_TAB: TabKey = 'notBack'
 export const DEFAULT_SORT: SortKey = 'oldest'
@@ -22,14 +19,14 @@ export interface ResultsQuery {
 
 function readTab(p: URLSearchParams): TabKey {
   const v = p.get('tab')
-  return TABS.find((t) => t === v) ?? DEFAULT_TAB
+  return TAB_ORDER.find((t) => t === v) ?? DEFAULT_TAB
 }
 
-/** URL-backed Results state: ?tab=fans&sort=az&filter=thisYear&q=ar. Defaults are omitted from the URL. */
+/** URL-backed Results state: ?tab=fans&sort=az&filter=last6m&q=ar. Defaults are omitted from the URL. */
 export function useResultsQuery(): ResultsQuery {
   const [params, setParams] = useSearchParams()
   const tab = readTab(params)
-  const sort = SORTS.find((s) => s === params.get('sort')) ?? DEFAULT_SORT
+  const sort = SORT_ORDER.find((s) => s === params.get('sort')) ?? DEFAULT_SORT
   const filter = filtersFor(tab).find((f) => f.key === params.get('filter'))?.key ?? 'all'
   const q = params.get('q') ?? ''
 

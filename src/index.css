@@ -1,5 +1,5 @@
 /* mutual — design tokens (shadcn/ui + Tailwind CSS v4)
- * Mirrors the Figma file "Social Lens — Redesign" → Foundations page.
+ * Mirrors the Foundations page of the design file.
  * Layers: Primitives → Theme (Light :root / Dark .dark, shadcn names) → Scale.
  * Change the brand color in ONE place: --brand (and --ring / --not-back follow it).
  */
@@ -245,23 +245,6 @@
 /* Floating surfaces (menus, toasts) are the only things with a shadow */
 @utility shadow-floating {
   box-shadow: 0 1px 2px rgb(0 0 0 / 0.04), 0 8px 24px rgb(0 0 0 / 0.08);
-}
-
-/* UI agent additions */
-@keyframes skeleton-pulse {
-  0%,
-  100% {
-    opacity: 1;
-  }
-  50% {
-    opacity: 0.5;
-  }
-}
-@utility animate-skeleton {
-  animation: skeleton-pulse 1.2s ease-in-out infinite;
-}
-@utility font-feature-tnum {
-  font-variant-numeric: tabular-nums;
 }
 
 /* Overlay scrollbar */

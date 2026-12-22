@@ -1,6 +1,6 @@
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react'
 import { X } from 'lucide-react'
-import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
+import { createContext, useCallback, useContext, useEffect, useRef, useState, type ReactNode } from 'react'
 
 const DURATION = 4000
 
@@ -35,10 +35,9 @@ export function ToastProvider({ children }: { children: ReactNode }) {
   }, [])
 
   const dismiss = useCallback(() => setCurrent(null), [])
-  const value = useMemo(() => toast, [toast])
 
   return (
-    <ToastContext.Provider value={value}>
+    <ToastContext.Provider value={toast}>
       {children}
       <div
         role="status"

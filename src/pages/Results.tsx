@@ -5,6 +5,7 @@ import { useResultsQuery } from '@/lib/results/useResultsQuery'
 import {
   PAGE_SIZE,
   TAB_LABELS,
+  TAB_ORDER,
   applyFilter,
   applySearch,
   applySort,
@@ -22,7 +23,7 @@ import { useToast } from '@/components/ui/Toast'
 import { Headline } from './results/Headline'
 import { ResultList } from './results/ResultList'
 import { StatsRow } from './results/StatsRow'
-import { TAB_ORDER, Toolbar } from './results/Toolbar'
+import { Toolbar } from './results/Toolbar'
 
 const shell = 'mx-auto w-full max-w-[928px] px-6 pb-24'
 

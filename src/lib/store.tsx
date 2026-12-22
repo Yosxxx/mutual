@@ -2,13 +2,13 @@ import { createContext, useCallback, useContext, useMemo, useState } from 'react
 import type { ReactNode } from 'react'
 import type { Account, Analysis } from './types.ts'
 import { analyze } from './instagram/analyze.ts'
+import { profileUrl } from './instagram/links.ts'
 
 const KEY = 'mutual:analysis'
 
 interface AnalysisContextValue {
   analysis: Analysis | null
   setAnalysis: (a: Analysis | null) => void
-  clear: () => void
 }
 
 const AnalysisContext = createContext<AnalysisContextValue | null>(null)
@@ -28,7 +28,7 @@ function pack(list: Account[], field: 'followedYouAt' | 'youFollowedAt'): Tuple[
 
 function unpack(list: Tuple[], field: 'followedYouAt' | 'youFollowedAt'): Account[] {
   return list.map(([username, ts]) => {
-    const acc: Account = { username, href: `https://www.instagram.com/${username}/` }
+    const acc: Account = { username, href: profileUrl(username) }
     if (ts !== null) acc[field] = ts
     return acc
   })
@@ -99,9 +99,8 @@ export function AnalysisProvider({ children }: { children: ReactNode }) {
     setState(a)
     save(a)
   }, [])
-  const clear = useCallback(() => setAnalysis(null), [setAnalysis])
 
-  const value = useMemo(() => ({ analysis, setAnalysis, clear }), [analysis, setAnalysis, clear])
+  const value = useMemo(() => ({ analysis, setAnalysis }), [analysis, setAnalysis])
   return <AnalysisContext.Provider value={value}>{children}</AnalysisContext.Provider>
 }
 
