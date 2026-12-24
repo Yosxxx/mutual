@@ -14,11 +14,11 @@ export function Nav() {
   const dark = theme === 'dark'
 
   return (
-    <header className="mx-auto flex h-20 w-full max-w-[1200px] items-center justify-between gap-4 px-6 sm:h-24">
+    <header className="mx-auto flex h-20 w-full max-w-[1200px] items-center justify-between gap-4 px-6 max-[359px]:gap-2 sm:h-24">
       <Link to="/" aria-label="mutual home" className="inline-flex h-11 items-center rounded-sm">
         <Logo />
       </Link>
-      <nav aria-label="Main" className="flex items-center gap-4 sm:gap-8">
+      <nav aria-label="Main" className="flex items-center gap-4 max-[359px]:gap-2 sm:gap-8">
         <NavLink to="/docs">Docs</NavLink>
         <NavLink to="/upload" active={uploadActive}>
           Upload
