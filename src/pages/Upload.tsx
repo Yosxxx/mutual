@@ -15,8 +15,8 @@ import { ParseError } from '@/lib/types'
 import type { Analysis, ExportFileCheck, ParseProgress } from '@/lib/types'
 import { formatCount } from '@/lib/utils'
 
-/** Small exports are read in a blink; showing the progress card this long keeps it from flashing. */
-const MIN_READING_MS = 300
+/** Small exports are read in a blink. Showing the progress card at least this long lets people see that it happened. */
+const MIN_PROGRESS_MS = 1000
 
 /** Links in running text; on touch screens the padding makes them 44px tall. */
 const TEXT_LINK =
@@ -116,7 +116,7 @@ export default function Upload() {
     onProgress({ ratio: 0, step: 'Opening the .zip' })
 
     const reading = parseExport(file, onProgress)
-    const [outcome] = await Promise.allSettled([reading, wait(MIN_READING_MS)])
+    const [outcome] = await Promise.allSettled([reading, wait(MIN_PROGRESS_MS)])
     if (!isMounted.current) return
 
     if (outcome.status === 'rejected') {
@@ -134,9 +134,12 @@ export default function Upload() {
   }
 
   const trySample = async (size: SampleSize) => {
+    const onProgress = showProgress('Sample data')
+    onProgress({ ratio: 0, step: 'Making up accounts' })
+
     // Loaded on demand, so the made-up accounts stay out of the page's own code.
     const { makeSampleAnalysis } = await import('@/lib/instagram/sample')
-    const analysis = await makeSampleAnalysis(size, showProgress('Sample data'))
+    const [analysis] = await Promise.all([makeSampleAnalysis(size, onProgress), wait(MIN_PROGRESS_MS)])
     if (!isMounted.current) return
     showResults(analysis, {
       title: 'Sample data loaded',
