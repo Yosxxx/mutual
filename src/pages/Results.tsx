@@ -16,7 +16,6 @@ import {
   normaliseQuery,
   tabAccounts,
 } from '@/lib/results/query'
-import { ScrollJump } from '@/components/layout/ScrollJump'
 import { Button, ButtonLink } from '@/components/ui/Button'
 import { EmptyState } from '@/components/ui/EmptyState'
 import { FilterChip } from '@/components/ui/FilterChip'
@@ -228,7 +227,6 @@ function ResultsView({ analysis }: { analysis: Analysis }) {
           <TabPanel value={tab}>{body}</TabPanel>
         </div>
       </Tabs>
-      <ScrollJump />
     </main>
   )
 }
