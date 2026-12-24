@@ -8,17 +8,22 @@ See who doesn't follow you back on Instagram. Drop in your Instagram data export
 
 The export is read in your browser with JSZip. Nothing is uploaded, there's no backend, and no account or Instagram login.
 
+mutual is a remake of an earlier project of mine, with a new design and new code.
+
 ## Try it without an export
 
-On the Upload page, click **try sample data** to see the results with made-up accounts: 1,284 followers and 1,032 following (984 mutuals, 300 fans, 48 who don't follow back).
+On the Upload page, pick a sample to see the results with made-up accounts:
 
-To try the whole upload flow instead, drop [`sample/mutual-sample-export.zip`](sample/mutual-sample-export.zip) on the Upload page. It's the same accounts packaged as a real JSON export.
+- **An average account:** 1,284 followers and 1,032 following (984 mutuals, 300 fans, 48 who don't follow back).
+- **Millions of followers:** 2.4 million followers, made in your browser in a few seconds.
+
+To try the whole upload flow instead, drop [`sample/mutual-sample-export.zip`](sample/mutual-sample-export.zip) on the Upload page. It's the average account packaged as a real JSON export.
 
 ## Get your own export
 
 1. Open Instagram's export page: [accountscenter.instagram.com/info_and_permissions](https://accountscenter.instagram.com/info_and_permissions/) and choose **Export your information → Create export**.
 2. Pick **Export to device**, **Followers and following**, **All time**, format **JSON** (HTML exports can't be read).
-3. Wait for the email (usually a few hours, up to 48), download the .zip and drop it on the Upload page. No need to unzip.
+3. Wait for the email (it can take hours or days), download the .zip and drop it on the Upload page. No need to unzip.
 
 mutual only needs these two files from the zip:
 
@@ -36,10 +41,9 @@ mutual only needs these two files from the zip:
 - A headline for each list, plus follower, following, mutual and fan totals. Counts read 12.3K / 2.5M from 10,000 up; the totals are always short on phones and show the exact number on hover
 - Filters per list. Don't follow back and Fans: last 6 months, 6–12 months, 1–3 years, over 3 years. Mutuals: who followed first, followed back within a week or took a while, mutual 5+ years, new this year. Filters that would change nothing are hidden
 - Sort (oldest, newest, A–Z, Z–A) and username search with highlighting; the tabs, tools and filters stay pinned while you scroll (not on phones)
-- 10 rows at a time with **Show 10 more** and **Show all**; tab, sort, filter and search are kept in the URL
+- 10 rows at a time with **Show 10 more** and **Show all** (1,000 at a time in very long lists); tab, sort, filter and search are kept in the URL
 - CSV export of the current list, with your filter and search applied
-- Back-to-top and jump-to-bottom buttons on Results and Docs (on smaller screens, only while you scroll)
-- Light and dark mode, keyboard accessible, respects reduced motion, works down to 375px wide
+- Light and dark mode, keyboard accessible, respects reduced motion, works down to 320px wide
 
 ## Run locally
 
@@ -65,8 +69,8 @@ npm run dev          # http://localhost:5173
 ```
 src/
   pages/               Home, Docs, Upload, Results (+ results/ sections), NotFound
-  components/ui/       Button, PageTitle, Tabs, TextFlip, Dropzone, ResultRow, SortMenu, SearchField, LoadMore, Toast…
-  components/layout/   Nav, Layout, OverlayScrollbar, ScrollJump
+  components/ui/       Button, PageTitle, Tabs, TextFlip, Dropzone, ResultRow, SortMenu, SearchField, HoverCard, LoadMore, Toast…
+  components/layout/   Nav, Layout, OverlayScrollbar
   lib/instagram/       parse.ts (zip → accounts), analyze.ts (mutuals / fans / don't follow back), links.ts, sample.ts
   lib/results/         filters, sort, search, row text, CSV, URL state
   lib/                 types.ts, store.tsx (sessionStorage), theme.tsx, utils.ts
@@ -74,7 +78,6 @@ src/
 scripts/               fixture, sample and test scripts
 fixtures/              test zips (valid, old format, HTML, missing files, corrupt, not a zip)
 sample/                sample export to try the app
-design/                reference screenshots from the Figma design
 public/favicon.svg     favicon: the logo's two rings, light on a dark rounded square
 ```
 
@@ -84,7 +87,7 @@ Vite, React 19, TypeScript, Tailwind CSS v4, react-router, Motion (Framer Motion
 
 ## Privacy
 
-Everything happens on your device. The analysis is kept in `sessionStorage` so a refresh of the results page keeps working, and it's cleared when you close the tab. The only network requests are the app's own files; "View" links open Instagram profiles in a new tab.
+Everything happens on your device. The analysis is kept in `sessionStorage` so a refresh of the results page keeps working (very large accounts have to be loaded again), and it's cleared when you close the tab. The only network requests are the app's own files; "View" links open Instagram profiles in a new tab.
 
 If you test with your own export, you can keep the .zip in this folder: `.gitignore` ignores every `*.zip` except the made-up ones in `sample/` and `fixtures/`. It also ignores `.env` files and keys.
 
