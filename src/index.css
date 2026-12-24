@@ -7,6 +7,13 @@
 
 @custom-variant dark (&:is(.dark *));
 
+/* Windows with room for the pinned Results toolbar: not phones, and not phones held sideways. */
+@custom-variant pinned {
+  @media (min-width: 40rem) and (min-height: 36rem) {
+    @slot;
+  }
+}
+
 /* ---------- Primitives (never use directly in components) ---------- */
 :root {
   --neutral-0: #ffffff;

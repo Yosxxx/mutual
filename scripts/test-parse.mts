@@ -7,7 +7,7 @@ import { makeSampleAnalysis } from '../src/lib/instagram/sample.ts'
 import { ParseError } from '../src/lib/types.ts'
 import type { ExportFileCheck, ParseErrorKind, ParseProgress } from '../src/lib/types.ts'
 import {
-  applyFilter, applySearch, applySort, csvFilename, headline, listStatus, loadMoreLabel, relativeTime, rowMeta, tabDate, toCsv,
+  applyFilter, applySearch, applySort, countFilters, csvFilename, headline, listStatus, relativeTime, rowMeta, tabDate, toCsv, usefulFilters,
 } from '../src/lib/results/query.ts'
 
 const dir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', 'fixtures')
@@ -94,8 +94,6 @@ await check('query helpers', () => {
   assert.equal(relativeTime(now - 1095.5 * day, now), '3 years ago') // agrees with the "Over 3 years ago" chip
   assert.equal(relativeTime(now - 340 * day, now), '11 months ago')
   assert.equal(relativeTime(now - 14 * day, now), '2 weeks ago')
-  assert.equal(loadMoreLabel(10, 48), 'Show 10 more')
-  assert.equal(loadMoreLabel(10, 13), 'Show 3 more')
   assert.deepEqual(headline('notBack', 48), { lead: '48 people', serif: 'don’t follow you back.' })
   assert.deepEqual(headline('notBack', 9876).lead, '9,876 people')
   assert.deepEqual(headline('notBack', 12345).lead, '12.3K people')
@@ -128,6 +126,13 @@ await check('query helpers', () => {
   assert.deepEqual(applyFilter(muts, 'mutuals', 'fastBack', now).map((a) => a.username), ['fast'])
   assert.deepEqual(applyFilter(muts, 'mutuals', 'slowBack', now).map((a) => a.username), ['slow'])
   assert.deepEqual(applyFilter(muts, 'mutuals', 'longTime', now).map((a) => a.username), ['fast'])
+  // Chips that match nobody or everybody are hidden, except All and the active one.
+  const counts = countFilters(accs, 'notBack', now)
+  assert.deepEqual(usefulFilters(counts, 3, 'all').map((f) => f.key), ['all', 'last6m', 'y1to3'])
+  assert.deepEqual(usefulFilters(counts, 3, 'over3y').map((f) => [f.key, f.count]), [['all', 3], ['last6m', 1], ['y1to3', 1], ['over3y', 0]])
+  assert.deepEqual(applyFilter(muts, 'mutuals', 'youFirst', now).map((a) => a.username), ['fast', 'slow'])
+  assert.deepEqual(applyFilter(muts, 'mutuals', 'theyFirst', now).length, 0)
+  assert.deepEqual(applyFilter(muts, 'mutuals', 'newThisYear', now).map((a) => a.username), ['slow'])
   assert.deepEqual(applySearch(accs, ' @B ').map((a) => a.username), ['b'])
   assert.equal(rowMeta(accs[1], 'notBack', now), 'You followed')
   assert.equal(rowMeta({ username: 'm', href: 'x', followedYouAt: Date.UTC(2019, 5, 1), youFollowedAt: Date.UTC(2018, 5, 1) }, 'mutuals', now), 'Mutual · since 2019')

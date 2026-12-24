@@ -22,15 +22,14 @@ interface TabsProps {
   value: string
   onValueChange: (value: string) => void
   children: ReactNode
-  className?: string
 }
 
 /** Controlled tabs root. Compose with TabList + Tab + TabPanel. */
-export function Tabs({ value, onValueChange, children, className }: TabsProps) {
+export function Tabs({ value, onValueChange, children }: TabsProps) {
   const baseId = useId()
   return (
     <TabsContext.Provider value={{ value, onValueChange, baseId }}>
-      <div className={className}>{children}</div>
+      {children}
     </TabsContext.Provider>
   )
 }
@@ -38,33 +37,36 @@ export function Tabs({ value, onValueChange, children, className }: TabsProps) {
 interface TabListProps {
   'aria-label': string
   children: ReactNode
-  className?: string
 }
 
-export function TabList({ children, className, ...props }: TabListProps) {
+/** One line of tabs; on phones it scrolls sideways when it doesn't fit. */
+export function TabList({ children, ...props }: TabListProps) {
   const { onValueChange } = useTabs()
 
-  const onKeyDown = (e: KeyboardEvent<HTMLDivElement>) => {
-    const keys = ['ArrowLeft', 'ArrowRight', 'Home', 'End']
-    if (!keys.includes(e.key)) return
-    const tabs = Array.from(e.currentTarget.querySelectorAll<HTMLButtonElement>('[role="tab"]'))
-    if (tabs.length === 0) return
-    const current = tabs.findIndex((t) => t === document.activeElement)
-    let next = current
-    if (e.key === 'ArrowRight') next = (current + 1) % tabs.length
-    if (e.key === 'ArrowLeft') next = (current - 1 + tabs.length) % tabs.length
-    if (e.key === 'Home') next = 0
-    if (e.key === 'End') next = tabs.length - 1
-    e.preventDefault()
-    const target = tabs[next]
-    if (!target) return
+  const onKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
+    const tabs = Array.from(event.currentTarget.querySelectorAll<HTMLButtonElement>('[role="tab"]'))
+    const current = tabs.findIndex((tab) => tab === document.activeElement)
+    const targets: Record<string, number> = {
+      ArrowRight: (current + 1) % tabs.length,
+      ArrowLeft: (current - 1 + tabs.length) % tabs.length,
+      Home: 0,
+      End: tabs.length - 1,
+    }
+    if (!(event.key in targets)) return
+    event.preventDefault()
+
+    const target = tabs[targets[event.key]]
     target.focus()
-    const value = target.dataset.value
-    if (value) onValueChange(value)
+    onValueChange(target.dataset.value ?? '')
   }
 
   return (
-    <div role="tablist" onKeyDown={onKeyDown} className={cn('flex items-center gap-6 sm:gap-8', className)} {...props}>
+    <div
+      role="tablist"
+      onKeyDown={onKeyDown}
+      className="flex items-center gap-4 max-sm:-mx-6 max-sm:overflow-x-auto max-sm:px-6 max-sm:pb-px max-sm:[scrollbar-width:none] sm:gap-8"
+      {...props}
+    >
       {children}
     </div>
   )
@@ -73,8 +75,7 @@ export function TabList({ children, className, ...props }: TabListProps) {
 interface TabProps {
   value: string
   label: string
-  /** Mono count after the label. */
-  count?: number
+  count: number
 }
 
 export function Tab({ value, label, count }: TabProps) {
@@ -87,7 +88,8 @@ export function Tab({ value, label, count }: TabProps) {
       role="tab"
       id={tabId(ctx.baseId, value)}
       aria-selected={active}
-      aria-controls={panelId(ctx.baseId, value)}
+      // Only the active tab's panel is on the page.
+      aria-controls={active ? panelId(ctx.baseId, value) : undefined}
       tabIndex={active ? 0 : -1}
       data-value={value}
       onClick={() => ctx.onValueChange(value)}
@@ -103,11 +105,9 @@ export function Tab({ value, label, count }: TabProps) {
           {label}
         </span>
       </span>
-      {count !== undefined && (
-        <span title={formatCount(count)} className={cn('font-mono text-xs', active ? 'text-brand' : 'text-subtle-foreground')}>
-          {formatCompact(count)}
-        </span>
-      )}
+      <span title={formatCount(count)} className={cn('font-mono text-xs', active ? 'text-brand' : 'text-subtle-foreground')}>
+        {formatCompact(count)}
+      </span>
       {/* The underline sits on the toolbar's divider line (no extra height); no slide between tabs. */}
       <span
         aria-hidden
@@ -123,15 +123,14 @@ export function Tab({ value, label, count }: TabProps) {
 interface TabPanelProps {
   value: string
   children: ReactNode
-  className?: string
 }
 
 /** Renders only when its tab is active; linked to the tab via aria-labelledby. */
-export function TabPanel({ value, children, className }: TabPanelProps) {
+export function TabPanel({ value, children }: TabPanelProps) {
   const ctx = useTabs()
   if (ctx.value !== value) return null
   return (
-    <div role="tabpanel" id={panelId(ctx.baseId, value)} aria-labelledby={tabId(ctx.baseId, value)} className={className}>
+    <div role="tabpanel" id={panelId(ctx.baseId, value)} aria-labelledby={tabId(ctx.baseId, value)}>
       {children}
     </div>
   )

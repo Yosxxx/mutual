@@ -1,95 +1,64 @@
-import { useCallback, useState } from 'react'
+import { useState } from 'react'
 import { useLocation, useNavigationType, useSearchParams } from 'react-router'
 import type { FilterKey, SortKey, TabKey } from '../types.ts'
-import { SORT_ORDER, TAB_ORDER, filtersFor } from './query.ts'
+import { SORT_ORDER, TAB_ORDER, findFilter } from './query.ts'
 
-export const DEFAULT_TAB: TabKey = 'notBack'
-export const DEFAULT_SORT: SortKey = 'oldest'
+const DEFAULTS = { tab: 'notBack', sort: 'oldest', filter: 'all', q: '' } as const
 
-export interface ResultsQuery {
-  tab: TabKey
-  sort: SortKey
-  filter: FilterKey
-  q: string
-  setTab: (tab: TabKey) => void
-  setSort: (sort: SortKey) => void
-  setFilter: (filter: FilterKey) => void
-  setQ: (q: string) => void
-}
+type ParamName = keyof typeof DEFAULTS
 
-function readTab(p: URLSearchParams): TabKey {
-  const v = p.get('tab')
-  return TAB_ORDER.find((t) => t === v) ?? DEFAULT_TAB
-}
-
-/** URL-backed Results state: ?tab=fans&sort=az&filter=last6m&q=ar. Defaults are omitted from the URL. */
-export function useResultsQuery(): ResultsQuery {
+/** Results state kept in the URL: ?tab=fans&sort=az&filter=last6m&q=ar. Defaults are left out. */
+export function useResultsQuery() {
   const [params, setParams] = useSearchParams()
-  const tab = readTab(params)
-  const sort = SORT_ORDER.find((s) => s === params.get('sort')) ?? DEFAULT_SORT
-  const filter = filtersFor(tab).find((f) => f.key === params.get('filter'))?.key ?? 'all'
 
-  // The field needs its own state: the router applies URL changes a moment later, which would move the caret mid-word.
-  // The URL only writes back on back/forward, once per navigation.
-  const urlQ = params.get('q') ?? ''
-  const [q, setText] = useState(urlQ)
-  const { key } = useLocation()
-  const navigation = useNavigationType()
-  const [seenKey, setSeenKey] = useState(key)
-  if (key !== seenKey) {
-    setSeenKey(key)
-    if (navigation === 'POP') setText(urlQ)
+  const tab = TAB_ORDER.find((key) => key === params.get('tab')) ?? DEFAULTS.tab
+  const sort = SORT_ORDER.find((key) => key === params.get('sort')) ?? DEFAULTS.sort
+  const filter = findFilter(tab, params.get('filter'))?.key ?? DEFAULTS.filter
+  const [q, setSearchText] = useSearchText(params.get('q') ?? DEFAULTS.q)
+
+  const updateUrl = (changes: Partial<Record<ParamName, string>>, options?: { replace: boolean }) => {
+    // Read the address itself: `params` lags a moment behind it, so quick changes in a row would undo each other.
+    const current = window.location.search
+    const next = new URLSearchParams(current)
+    for (const [name, value] of Object.entries(changes)) {
+      if (value === DEFAULTS[name as ParamName]) next.delete(name)
+      else next.set(name, value)
+    }
+    // Pressing the active tab, sort or filter again must not add a step to the browser history.
+    const isChanged = next.toString() !== new URLSearchParams(current).toString()
+    if (isChanged) setParams(next, options)
   }
 
-  const update = useCallback(
-    (mutate: (next: URLSearchParams) => void, replace: boolean) => {
-      setParams(
-        (prev) => {
-          const next = new URLSearchParams(prev)
-          mutate(next)
-          return next
-        },
-        { replace },
-      )
+  return {
+    tab,
+    sort,
+    filter,
+    q,
+    // Each tab has its own filters, so changing tab resets the filter.
+    setTab: (value: TabKey) => updateUrl({ tab: value, filter: DEFAULTS.filter }),
+    setSort: (value: SortKey) => updateUrl({ sort: value }),
+    setFilter: (value: FilterKey) => updateUrl({ filter: value }),
+    setQ: (value: string) => {
+      setSearchText(value)
+      updateUrl({ q: value }, { replace: true })
     },
-    [setParams],
-  )
+  }
+}
 
-  const setTab = useCallback(
-    (t: TabKey) =>
-      update((n) => {
-        if (t === DEFAULT_TAB) n.delete('tab')
-        else n.set('tab', t)
-        n.delete('filter')
-      }, false),
-    [update],
-  )
-  const setSort = useCallback(
-    (s: SortKey) =>
-      update((n) => {
-        if (s === DEFAULT_SORT) n.delete('sort')
-        else n.set('sort', s)
-      }, false),
-    [update],
-  )
-  const setFilter = useCallback(
-    (f: FilterKey) =>
-      update((n) => {
-        if (f === 'all') n.delete('filter')
-        else n.set('filter', f)
-      }, false),
-    [update],
-  )
-  const setQ = useCallback(
-    (value: string) => {
-      setText(value)
-      update((n) => {
-        if (value === '') n.delete('q')
-        else n.set('q', value)
-      }, true)
-    },
-    [update],
-  )
+/**
+ * The search field needs its own state: the router applies URL changes a moment later, which would move the caret
+ * mid-word. The URL only writes back on back/forward, once per navigation.
+ */
+function useSearchText(textInUrl: string) {
+  const [text, setText] = useState(textInUrl)
+  const { key: locationKey } = useLocation()
+  const navigationType = useNavigationType()
+  const [seenLocationKey, setSeenLocationKey] = useState(locationKey)
 
-  return { tab, sort, filter, q, setTab, setSort, setFilter, setQ }
+  if (locationKey !== seenLocationKey) {
+    setSeenLocationKey(locationKey)
+    if (navigationType === 'POP') setText(textInUrl)
+  }
+
+  return [text, setText] as const
 }
