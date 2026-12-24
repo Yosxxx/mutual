@@ -1,7 +1,7 @@
 import { cva, type VariantProps } from 'class-variance-authority'
 import { ArrowUpRight, type LucideIcon } from 'lucide-react'
-import type { AnchorHTMLAttributes, ButtonHTMLAttributes, ReactNode, Ref } from 'react'
-import { Link, type LinkProps } from 'react-router'
+import type { ComponentProps, ReactNode } from 'react'
+import { Link } from 'react-router'
 import { cn } from '@/lib/utils'
 
 const buttonVariants = cva(
@@ -10,13 +10,10 @@ const buttonVariants = cva(
     variants: {
       variant: {
         primary: 'bg-primary text-primary-foreground hover:bg-primary-hover',
-        secondary: 'bg-secondary text-secondary-foreground hover:bg-secondary-hover',
         outline: 'border border-input bg-transparent text-foreground hover:border-muted-foreground hover:bg-accent',
         ghost: 'bg-transparent text-foreground hover:bg-accent',
-        destructive: 'bg-destructive text-destructive-foreground hover:bg-destructive-hover',
       },
       size: {
-        sm: 'h-8 pointer-coarse:h-11 px-3.5 text-[13px]',
         tool: 'h-9 pointer-coarse:h-11 px-3 text-sm', // the Results toolbar
         md: 'h-10 pointer-coarse:h-11 px-5 text-sm',
         lg: 'h-12 px-6 text-[15px]',
@@ -26,82 +23,82 @@ const buttonVariants = cva(
   },
 )
 
-type BaseProps = VariantProps<typeof buttonVariants> & {
-  /** Icon rendered after the label (e.g. ArrowRight). */
-  trailingIcon?: LucideIcon
-  /** Icon rendered before the label. */
+/** Shared by the buttons below, which look the same but render a <button>, a router link or an external link. */
+interface ButtonLook extends VariantProps<typeof buttonVariants> {
+  /** Icon before the label. */
   leadingIcon?: LucideIcon
-  children?: ReactNode
+  /** Icon after the label. */
+  trailingIcon?: LucideIcon
+  children: ReactNode
 }
 
-function Content({ leadingIcon: Lead, trailingIcon: Trail, children }: BaseProps) {
+function Label({
+  leadingIcon: Leading,
+  trailingIcon: Trailing,
+  children,
+}: Pick<ButtonLook, 'leadingIcon' | 'trailingIcon' | 'children'>) {
   return (
     <>
-      {Lead && <Lead aria-hidden />}
+      {Leading && <Leading aria-hidden />}
       {children}
-      {Trail && <Trail aria-hidden />}
+      {Trailing && <Trailing aria-hidden />}
     </>
   )
 }
 
-export type ButtonProps = BaseProps &
-  Omit<ButtonHTMLAttributes<HTMLButtonElement>, 'children'> & { ref?: Ref<HTMLButtonElement> }
-
 export function Button({
   variant,
   size,
-  trailingIcon,
   leadingIcon,
+  trailingIcon,
   className,
   children,
-  type = 'button',
   ...props
-}: ButtonProps) {
+}: ButtonLook & ComponentProps<'button'>) {
   return (
-    <button type={type} className={cn(buttonVariants({ variant, size }), className)} {...props}>
-      <Content leadingIcon={leadingIcon} trailingIcon={trailingIcon}>
+    <button type="button" className={cn(buttonVariants({ variant, size }), className)} {...props}>
+      <Label leadingIcon={leadingIcon} trailingIcon={trailingIcon}>
         {children}
-      </Content>
+      </Label>
     </button>
   )
 }
 
-export type ButtonLinkProps = BaseProps & Omit<LinkProps, 'children'>
-
-/** Router link styled as a button. */
-export function ButtonLink({ variant, size, trailingIcon, leadingIcon, className, children, ...props }: ButtonLinkProps) {
+/** Link to another page of the app. */
+export function ButtonLink({
+  variant,
+  size,
+  leadingIcon,
+  trailingIcon,
+  className,
+  children,
+  ...props
+}: ButtonLook & ComponentProps<typeof Link>) {
   return (
     <Link className={cn(buttonVariants({ variant, size }), className)} {...props}>
-      <Content leadingIcon={leadingIcon} trailingIcon={trailingIcon}>
+      <Label leadingIcon={leadingIcon} trailingIcon={trailingIcon}>
         {children}
-      </Content>
+      </Label>
     </Link>
   )
 }
 
-export type ButtonAnchorProps = BaseProps &
-  Omit<AnchorHTMLAttributes<HTMLAnchorElement>, 'children'>
-
-/** External link styled as a button. Opens in a new tab with a trailing ↗. */
+/** Link to another site: opens in a new tab and ends with ↗. */
 export function ButtonAnchor({
   variant,
   size,
-  trailingIcon = ArrowUpRight,
-  leadingIcon,
   className,
   children,
   ...props
-}: ButtonAnchorProps) {
+}: VariantProps<typeof buttonVariants> & ComponentProps<'a'>) {
   return (
     <a
-      className={cn(buttonVariants({ variant, size }), className)}
       target="_blank"
       rel="noopener noreferrer"
+      className={cn(buttonVariants({ variant, size }), className)}
       {...props}
     >
-      <Content leadingIcon={leadingIcon} trailingIcon={trailingIcon}>
-        {children}
-      </Content>
+      <Label trailingIcon={ArrowUpRight}>{children}</Label>
     </a>
   )
 }

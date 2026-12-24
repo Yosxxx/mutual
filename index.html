@@ -8,11 +8,13 @@
     <meta name="description" content="See who doesn’t follow you back on Instagram. Your export is read in your browser and never uploaded." />
     <script>
       (function () {
+        // Pick the theme before the first paint: the saved choice, else the system's. src/lib/theme.tsx reads the result.
+        var saved = null;
         try {
-          var t = localStorage.getItem('mutual:theme');
-          if (t !== 'light' && t !== 'dark') t = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
-          if (t === 'dark') document.documentElement.classList.add('dark');
+          saved = localStorage.getItem('mutual:theme');
         } catch (e) {}
+        var systemDark = matchMedia('(prefers-color-scheme: dark)').matches;
+        if (saved === 'dark' || (saved !== 'light' && systemDark)) document.documentElement.classList.add('dark');
       })();
     </script>
   </head>

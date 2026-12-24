@@ -1,8 +1,6 @@
-import { cn } from '@/lib/utils'
-
-export function Logo({ className }: { className?: string }) {
+export function Logo() {
   return (
-    <span className={cn('inline-flex items-center gap-2.5 text-foreground', className)}>
+    <span className="inline-flex items-center gap-2.5 text-foreground">
       <svg
         viewBox="0 0 34 22"
         width="34"

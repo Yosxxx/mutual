@@ -1,17 +1,18 @@
 import { CircleAlert } from 'lucide-react'
-import type { ExportFileCheck } from '@/lib/types'
-import { Badge } from './Badge'
 import { EXPORT_PAGE_URL } from '@/lib/instagram/links'
+import type { ExportFileCheck, ParseErrorKind } from '@/lib/types'
+import { Badge } from './Badge'
 import { Button, ButtonAnchor } from './Button'
 
-type ErrorKind = 'missing-files' | 'html' | 'unreadable'
+/** A file that isn't a .zip at all is handled by the dropzone. */
+export type ErrorKind = Exclude<ParseErrorKind, 'wrong-file'>
 
 interface ErrorCardProps {
   kind: ErrorKind
   /** The file the user picked; stays visible so they know which one failed. */
-  fileName?: string
-  /** Optional checklist of expected files. */
-  files?: ExportFileCheck[]
+  fileName: string
+  /** Checklist of what the .zip had and lacked; can be empty. */
+  files: ExportFileCheck[]
   /** "Choose another file" (resets). */
   onRetry: () => void
 }
@@ -32,7 +33,7 @@ const COPY: Record<ErrorKind, { title: string; description: string }> = {
 }
 
 /** Replaces the dropzone when an export can't be used. Destructive edge + icon, no red fill. */
-export function ErrorCard({ kind, fileName, files = [], onRetry }: ErrorCardProps) {
+export function ErrorCard({ kind, fileName, files, onRetry }: ErrorCardProps) {
   const { title, description } = COPY[kind]
   return (
     <div role="alert" className="rounded-2xl border border-destructive bg-card p-6">
@@ -43,11 +44,7 @@ export function ErrorCard({ kind, fileName, files = [], onRetry }: ErrorCardProp
         <div className="min-w-0">
           <h2 className="pt-1 text-[15px] font-medium leading-6 text-foreground">{title}</h2>
           <p className="mt-1 text-sm text-muted-foreground">{description}</p>
-          {fileName && (
-            <p className="mt-2 break-all font-mono text-xs text-muted-foreground">
-              {fileName}
-            </p>
-          )}
+          <p className="mt-2 break-all font-mono text-xs text-muted-foreground">{fileName}</p>
         </div>
       </div>
       {files.length > 0 && (
@@ -56,9 +53,9 @@ export function ErrorCard({ kind, fileName, files = [], onRetry }: ErrorCardProp
             <li key={f.name} className="flex items-center justify-between gap-3 border-b border-border py-3">
               <span className="min-w-0 truncate font-mono text-xs text-foreground">{f.name}</span>
               {f.status === 'found' ? (
-                <Badge variant="secondary">Found</Badge>
+                <Badge>Found</Badge>
               ) : (
-                <Badge variant="destructive">
+                <Badge destructive>
                   <span aria-hidden className="size-1.5 rounded-full bg-destructive" />
                   Missing
                 </Badge>
