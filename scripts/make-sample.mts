@@ -1,5 +1,5 @@
 // Builds sample/mutual-sample-export.zip: a fake Instagram data export (JSON format) for trying the app
-// without a real export. Same deterministic accounts as makeSampleAnalysis(): 1,284 followers, 1,032 following,
+// without a real export. Same accounts as the average sample in the app: 1,284 followers, 1,032 following,
 // which gives 984 mutuals, 300 fans and 48 who don't follow back. Dates are relative to the day it's generated.
 //
 // Run: npm run sample
@@ -7,8 +7,13 @@ import { mkdir, writeFile } from 'node:fs/promises'
 import JSZip from 'jszip'
 import { makeSampleAnalysis } from '../src/lib/instagram/sample.ts'
 
-const a = makeSampleAnalysis()
+const a = await makeSampleAnalysis('average')
 const secs = (ms: number | undefined) => Math.floor((ms ?? Date.now()) / 1000)
+
+// Instagram lists the newest first.
+const newestFirst = (x: number | undefined, y: number | undefined) => (y ?? 0) - (x ?? 0)
+a.followers.sort((x, y) => newestFirst(x.followedYouAt, y.followedYouAt))
+a.following.sort((x, y) => newestFirst(x.youFollowedAt, y.youFollowedAt))
 
 // followers_1.json: an array; the username is in string_list_data[0].value.
 const followers = a.followers.map((acc) => ({

@@ -33,8 +33,6 @@ export type FilterKey =
   | 'newThisYear' // became mutual in the current calendar year
 
 export interface Analysis {
-  fileName: string
-  analyzedAt: number
   followers: Account[]
   following: Account[]
   /** Both ways. */
@@ -62,11 +60,12 @@ export class ParseError extends Error {
   kind: ParseErrorKind
   /** What the zip had and lacked; shown as a checklist on the ErrorCard. */
   files: ExportFileCheck[]
-  constructor(kind: ParseErrorKind, message?: string, files: ExportFileCheck[] = []) {
-    super(message ?? kind)
+
+  constructor(kind: ParseErrorKind, files: ExportFileCheck[] = []) {
+    super(kind)
+    this.name = 'ParseError'
     this.kind = kind
     this.files = files
-    this.name = 'ParseError'
   }
 }
 

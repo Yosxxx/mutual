@@ -1,112 +1,88 @@
-import { createContext, useCallback, useContext, useMemo, useState } from 'react'
-import type { ReactNode } from 'react'
-import type { Account, Analysis } from './types.ts'
+import { createContext, useCallback, useContext, useMemo, useState, type ReactNode } from 'react'
 import { analyze } from './instagram/analyze.ts'
 import { profileUrl } from './instagram/links.ts'
+import type { Account, Analysis } from './types.ts'
 
-const KEY = 'mutual:analysis'
+const STORAGE_KEY = 'mutual:analysis'
 
 interface AnalysisContextValue {
   analysis: Analysis | null
-  setAnalysis: (a: Analysis | null) => void
+  setAnalysis: (analysis: Analysis) => void
 }
 
 const AnalysisContext = createContext<AnalysisContextValue | null>(null)
 
-/** Compact storage form: [username, timestamp|null] tuples; derived lists are rebuilt on load. */
-type Tuple = [string, number | null]
-interface Stored {
-  fileName: string
-  analyzedAt: number
-  followers: Tuple[]
-  following: Tuple[]
+/** Only the two source lists are stored, as small [username, date] pairs. The rest is rebuilt on load. */
+type StoredAccount = [username: string, date: number | null]
+
+interface StoredAnalysis {
+  followers: StoredAccount[]
+  following: StoredAccount[]
 }
 
-function pack(list: Account[], field: 'followedYouAt' | 'youFollowedAt'): Tuple[] {
-  return list.map((a) => [a.username, a[field] ?? null])
-}
-
-function unpack(list: Tuple[], field: 'followedYouAt' | 'youFollowedAt'): Account[] {
-  return list.map(([username, ts]) => {
-    const acc: Account = { username, href: profileUrl(username) }
-    if (ts !== null) acc[field] = ts
-    return acc
-  })
-}
-
-function isTuples(v: unknown): v is Tuple[] {
+function isStoredList(value: unknown): value is StoredAccount[] {
   return (
-    Array.isArray(v) &&
-    v.every(
-      (t) =>
-        Array.isArray(t) &&
-        typeof t[0] === 'string' &&
-        (t[1] === null || typeof t[1] === 'number'),
+    Array.isArray(value) &&
+    value.every(
+      (item) =>
+        Array.isArray(item) && typeof item[0] === 'string' && (item[1] === null || typeof item[1] === 'number'),
     )
   )
 }
 
-function isStored(v: unknown): v is Stored {
-  if (typeof v !== 'object' || v === null) return false
-  const o = v as Record<string, unknown>
-  return (
-    typeof o.fileName === 'string' &&
-    typeof o.analyzedAt === 'number' &&
-    isTuples(o.followers) &&
-    isTuples(o.following)
-  )
+function isStoredAnalysis(value: unknown): value is StoredAnalysis {
+  if (typeof value !== 'object' || value === null) return false
+  const stored = value as Record<string, unknown>
+  return isStoredList(stored.followers) && isStoredList(stored.following)
 }
 
-function load(): Analysis | null {
+function loadAnalysis(): Analysis | null {
   try {
-    const raw = sessionStorage.getItem(KEY)
-    if (!raw) return null
-    const parsed: unknown = JSON.parse(raw)
-    if (!isStored(parsed)) return null
-    const result = analyze(
-      unpack(parsed.followers, 'followedYouAt'),
-      unpack(parsed.following, 'youFollowedAt'),
-      parsed.fileName,
+    const stored: unknown = JSON.parse(sessionStorage.getItem(STORAGE_KEY) ?? 'null')
+    if (!isStoredAnalysis(stored)) return null
+
+    const followers = stored.followers.map(
+      ([username, date]): Account => ({ username, href: profileUrl(username), followedYouAt: date ?? undefined }),
     )
-    return { ...result, analyzedAt: parsed.analyzedAt }
+    const following = stored.following.map(
+      ([username, date]): Account => ({ username, href: profileUrl(username), youFollowedAt: date ?? undefined }),
+    )
+    return analyze(followers, following)
   } catch {
     return null
   }
 }
 
-function save(a: Analysis | null): void {
+function saveAnalysis(analysis: Analysis): void {
+  const stored: StoredAnalysis = {
+    followers: analysis.followers.map((account) => [account.username, account.followedYouAt ?? null]),
+    following: analysis.following.map((account) => [account.username, account.youFollowedAt ?? null]),
+  }
+
   try {
-    if (!a) {
-      sessionStorage.removeItem(KEY)
-      return
-    }
-    const stored: Stored = {
-      fileName: a.fileName,
-      analyzedAt: a.analyzedAt,
-      followers: pack(a.followers, 'followedYouAt'),
-      following: pack(a.following, 'youFollowedAt'),
-    }
-    sessionStorage.setItem(KEY, JSON.stringify(stored))
+    // Remove the old results first: if the new ones don't fit, a refresh must not bring the old ones back.
+    sessionStorage.removeItem(STORAGE_KEY)
+    sessionStorage.setItem(STORAGE_KEY, JSON.stringify(stored))
   } catch {
-    // quota exceeded or storage unavailable: keep working in memory only
+    // Storage is full or blocked: the results still work until the page is refreshed.
   }
 }
 
+/** Keeps the current results in memory and in sessionStorage, so they survive a refresh but not a closed tab. */
 export function AnalysisProvider({ children }: { children: ReactNode }) {
-  const [analysis, setState] = useState<Analysis | null>(load)
+  const [analysis, setAnalysisState] = useState<Analysis | null>(loadAnalysis)
 
-  const setAnalysis = useCallback((a: Analysis | null) => {
-    setState(a)
-    save(a)
+  const setAnalysis = useCallback((next: Analysis) => {
+    setAnalysisState(next)
+    saveAnalysis(next)
   }, [])
 
   const value = useMemo(() => ({ analysis, setAnalysis }), [analysis, setAnalysis])
   return <AnalysisContext.Provider value={value}>{children}</AnalysisContext.Provider>
 }
 
-// eslint-disable-next-line react-refresh/only-export-components
 export function useAnalysis(): AnalysisContextValue {
-  const ctx = useContext(AnalysisContext)
-  if (!ctx) throw new Error('useAnalysis must be used inside <AnalysisProvider>')
-  return ctx
+  const context = useContext(AnalysisContext)
+  if (!context) throw new Error('useAnalysis must be used inside <AnalysisProvider>')
+  return context
 }

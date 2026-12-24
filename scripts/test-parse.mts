@@ -74,13 +74,22 @@ await check('export-missing.zip -> missing-files', () => expectError('export-mis
 await check('export-corrupt.zip -> unreadable', () => expectError('export-corrupt.zip', 'application/zip', 'unreadable'))
 await check('not-a-zip.txt -> wrong-file', () => expectError('not-a-zip.txt', 'text/plain', 'wrong-file'))
 
-await check('sample analysis counts', () => {
-  const s = makeSampleAnalysis()
+await check('sample analysis counts', async () => {
+  const s = await makeSampleAnalysis('average')
   assert.equal(s.followers.length, 1284)
   assert.equal(s.following.length, 1032)
   assert.equal(s.mutuals.length, 984)
   assert.equal(s.fans.length, 300)
   assert.equal(s.notBack.length, 48)
+})
+
+await check('huge sample: millions of unique accounts', async () => {
+  const s = await makeSampleAnalysis('huge')
+  assert.equal(s.followers.length, 2_405_200)
+  assert.equal(s.following.length, 6_500)
+  assert.equal(s.mutuals.length, 5_200)
+  assert.equal(s.fans.length, 2_400_000)
+  assert.equal(s.notBack.length, 1_300)
 })
 
 await check('query helpers', () => {

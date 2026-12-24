@@ -1,59 +1,45 @@
 import type { Account, Analysis } from '../types.ts'
 
-/** Merge duplicate usernames inside one list (keeps the earliest known timestamps). */
-function pick(a: number | undefined, b: number | undefined): number | undefined {
-  if (a === undefined) return b
-  if (b === undefined) return a
-  return Math.min(a, b)
-}
+type DateField = 'followedYouAt' | 'youFollowedAt'
 
-function dedupe(list: Account[]): Map<string, Account> {
-  const map = new Map<string, Account>()
-  for (const acc of list) {
-    const prev = map.get(acc.username)
-    if (!prev) {
-      map.set(acc.username, { ...acc })
-      continue
-    }
-    prev.followedYouAt = pick(prev.followedYouAt, acc.followedYouAt)
-    prev.youFollowedAt = pick(prev.youFollowedAt, acc.youFollowedAt)
+/** Indexes one list by username. A username listed twice keeps its earliest known date. */
+function byUsername(list: Account[], dateField: DateField): Map<string, Account> {
+  const accounts = new Map<string, Account>()
+
+  for (const account of list) {
+    const knownDate = accounts.get(account.username)?.[dateField] ?? Infinity
+    const date = account[dateField] ?? Infinity
+    const isNew = !accounts.has(account.username)
+    if (isNew || date < knownDate) accounts.set(account.username, account)
   }
-  return map
-}
 
-function withDates(base: Account, followedYouAt?: number, youFollowedAt?: number): Account {
-  const acc: Account = { username: base.username, href: base.href }
-  if (followedYouAt !== undefined) acc.followedYouAt = followedYouAt
-  if (youFollowedAt !== undefined) acc.youFollowedAt = youFollowedAt
-  return acc
+  return accounts
 }
 
 /**
- * Pure comparison of the two lists. O(n) via Maps.
- * `followers` carry followedYouAt, `following` carry youFollowedAt; derived lists carry both when known.
+ * Compares the two lists. `followers` carry followedYouAt and `following` carry youFollowedAt;
+ * mutuals carry both.
  */
-export function analyze(followers: Account[], following: Account[], fileName: string): Analysis {
-  const followerMap = dedupe(followers)
-  const followingMap = dedupe(following)
+export function analyze(followers: Account[], following: Account[]): Analysis {
+  const followersByName = byUsername(followers, 'followedYouAt')
+  const followingByName = byUsername(following, 'youFollowedAt')
 
   const mutuals: Account[] = []
   const fans: Account[] = []
   const notBack: Account[] = []
 
-  for (const [username, f] of followerMap) {
-    const mine = followingMap.get(username)
-    if (mine) mutuals.push(withDates(f, f.followedYouAt, mine.youFollowedAt))
-    else fans.push(withDates(f, f.followedYouAt, undefined))
+  for (const follower of followersByName.values()) {
+    const followed = followingByName.get(follower.username)
+    if (followed) mutuals.push({ ...follower, youFollowedAt: followed.youFollowedAt })
+    else fans.push(follower)
   }
-  for (const [username, m] of followingMap) {
-    if (!followerMap.has(username)) notBack.push(withDates(m, undefined, m.youFollowedAt))
+  for (const followed of followingByName.values()) {
+    if (!followersByName.has(followed.username)) notBack.push(followed)
   }
 
   return {
-    fileName,
-    analyzedAt: Date.now(),
-    followers: [...followerMap.values()],
-    following: [...followingMap.values()],
+    followers: [...followersByName.values()],
+    following: [...followingByName.values()],
     mutuals,
     fans,
     notBack,
