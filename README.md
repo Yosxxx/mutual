@@ -10,6 +10,20 @@ The export is read in your browser with JSZip. Nothing is uploaded, there's no b
 
 mutual is a remake of an earlier project of mine, with a new design and new code.
 
+![Results page: 48 people don't follow you back, with totals, tabs and filters](docs/results.webp)
+
+## Preview
+
+| Home | Docs | Upload |
+|---|---|---|
+| ![Home page with links to the guide and the upload page](docs/home.webp) | ![Steps for getting your Instagram export](docs/docs.webp) | ![Upload page with a drop area and sample data links](docs/upload.webp) |
+
+**On a phone**
+
+![Home, Upload and Results on a phone](docs/phone.webp)
+
+The accounts shown are made up.
+
 ## Try it without an export
 
 On the Upload page, pick a sample to see the results with made-up accounts:
